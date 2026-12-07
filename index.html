@@ -160,9 +160,21 @@
       border-radius: 6px;
       padding: 12px;
       font-family: Consolas, monospace;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: bold;
       text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .alvo-caixa {
+      background-color: var(--preto-campo);
+      border: 1px dashed #ef4444;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      text-align: center;
+      color: #fca5a5;
     }
 
     .grafico-painel {
@@ -237,12 +249,12 @@
 
       <div class="texto-caixa">HISTÓRIA: À PROCURA DA CASA DO PAI NATAL
 Na véspera de Natal, a colina nevada da cidade está coberta por um manto branco e o perfil do terreno segue uma curva parabólica dada por:
-f(x) = a(x - h)² + k, com a ≠ 0.
+f(x) = a(x - h)² + k  ou  f(x) = ax² + bx + c, com a ≠ 0.
 
-As luzes festivas estão desligadas e o mapa do trenó precisa de ser calibrado. A lenda local diz que a Casa do Pai Natal fica exatamente no ponto mais alto da cidade — o vértice máximo da curva. Ao longo das etapas, vais alterar a, h e k para compreender a monotonia, os extremos e a equação da função, até localizares o ponto mais alto no desafio final.
+As luzes festivas estão desligadas e o mapa do trenó precisa de ser calibrado. A lenda local diz que a Casa do Pai Natal fica exatamente no ponto mais alto da cidade — o vértice máximo da curva — e que os limites da cidade correspondem aos zeros onde a colina toca o solo. Ao longo das etapas, vais explorar a monotonia, os extremos, a fórmula resolvente e a relação entre a equação completa e a forma canónica até localizares a casa e medires a largura da cidade.
 
 REGRAS DO JOGO
-1. O jogo tem 5 etapas: 3 de exploração (monotonia, extremos e equação) e 2 de desafio final.
+1. O jogo tem 5 etapas: 3 de exploração (monotonia, extremos e fórmula resolvente) e 2 de desafio final.
 2. Em qualquer etapa, altera a, h e k nos seletores ao lado e observa a curva no gráfico.
 3. Responde às perguntas de cada etapa com clareza.
 4. Usa "Dica" se precisares de apoio e "Registar e Descobrir" para guardar e ver a síntese.
@@ -292,6 +304,7 @@ REGRAS DO JOGO
             </div>
 
             <div id="equacao-atual" class="equacao-caixa"></div>
+            <div id="equacao-alvo-box" class="alvo-caixa oculto"></div>
           </div>
 
           <div class="grafico-painel">
@@ -327,6 +340,7 @@ REGRAS DO JOGO
         titulo: "Crescimento e Decrescimento da Curva",
         cenario: "Altera a, h e k e observa no gráfico em que intervalos a função f(x) = a(x - h)² + k é crescente ou decrescente.",
         def: { a: -0.5, h: 2, k: 5 },
+        alvo: null,
         perguntas: [
           "1. Quando a < 0, em que intervalo a função é crescente e em que intervalo é decrescente? E quando a > 0?",
           "2. Se mudares h de 2 para -3 (mantendo o sinal de a), como se alteram os intervalos de monotonia?",
@@ -340,6 +354,7 @@ REGRAS DO JOGO
         titulo: "Máximos e Mínimos da Função Quadrática",
         cenario: "Explora o vértice V = (h, k) no gráfico para perceber quando existe máximo absoluto ou mínimo absoluto e qual é o seu valor.",
         def: { a: -1, h: 1, k: 4 },
+        alvo: null,
         perguntas: [
           "1. Em que condições o vértice V(h, k) corresponde a um máximo absoluto? Qual é o valor desse máximo e onde é atingido?",
           "2. Quando existe mínimo absoluto em vez de máximo absoluto?",
@@ -349,43 +364,56 @@ REGRAS DO JOGO
         sintese: "Se a < 0, k é o máximo absoluto (atingido em x = h) e D'f = ]-∞, k]. Se a > 0, k é o mínimo absoluto (atingido em x = h) e D'f = [k, +∞[."
       },
       {
-        nomeCurto: "3. Equação da Função",
-        titulo: "Construir e Ler a Equação f(x) = a(x - h)² + k",
-        cenario: "Relaciona a expressão algébrica f(x) = a(x - h)² + k com o gráfico, incluindo a passagem da forma canónica para ax² + bx + c.",
-        def: { a: -2, h: 3, k: 6 },
+        nomeCurto: "3. Fórmula Resolvente",
+        titulo: "Fórmula Resolvente, Zeros e Parábola Original",
+        cenario: "No gráfico já está desenhada a tracejado a parábola original dada pela equação completa g(x) = -0,5x² + 3x - 2,5. Usa os seletores a, h e k para sobrepor a curva azul à parábola original e explora o cálculo dos seus zeros pela fórmula resolvente.",
+        def: { a: 1, h: -2, k: 1 },
+        alvo: {
+          a: -0.5,
+          h: 3,
+          k: 2,
+          texto: "Parábola original: g(x) = -0,5x² + 3x - 2,5"
+        },
         perguntas: [
-          "1. Por que razão na equação f(x) = a(x - h)² + k aparece (x - h)² quando a abcissa do vértice é h?",
-          "2. Como determinas a equação da função se souberes o vértice V(h, k) e mais um ponto P(x₀, y₀) do gráfico?",
-          "3. Escreve na forma ax² + bx + c a função com a = -2, h = 3 e k = 6."
+          "1. Explica como funciona a fórmula resolvente x = (-b ± √(b² - 4ac)) / (2a) para determinar os zeros de ax² + bx + c = 0 e que papel tem o binómio discriminante Δ = b² - 4ac.",
+          "2. Aplica a fórmula resolvente à equação completa -0,5x² + 3x - 2,5 = 0 para calcular os dois zeros e confirma-os no gráfico.",
+          "3. Que valores de a, h e k ajustaste nos seletores para transformar a função completa g(x) = -0,5x² + 3x - 2,5 na forma f(x) = a(x - h)² + k da parábola original?"
         ],
-        dica: "Substitui (x₀, y₀) em y₀ = a(x₀ - h)² + k para resolver em ordem a a. Para a = -2, h = 3, k = 6: -2(x - 3)² + 6 = -2(x² - 6x + 9) + 6 = -2x² + 12x - 12.",
-        sintese: "Com vértice (h, k), usa-se f(x) = a(x - h)² + k e um ponto extra para achar a. Com a = -2, h = 3 e k = 6: f(x) = -2(x - 3)² + 6 = -2x² + 12x - 12."
+        dica: "Na equação -0,5x² + 3x - 2,5 = 0 tens a = -0,5, b = 3, c = -2,5: Δ = 3² - 4(-0,5)(-2,5) = 9 - 5 = 4, logo x = (-3 ± 2)/(-1), dando os zeros x = 1 e x = 5. O vértice fica a meio em h = 3 com k = g(3) = 2, por isso a = -0,5, h = 3, k = 2.",
+        sintese: "A fórmula resolvente calcula os zeros através de Δ = b² - 4ac (Δ > 0 dá 2 zeros, Δ = 0 dá 1 zero, Δ < 0 dá 0 zeros). Para g(x) = -0,5x² + 3x - 2,5: zeros x = 1 e x = 5; na forma canónica f(x) = -0,5(x - 3)² + 2 (a = -0,5, h = 3, k = 2)."
       },
       {
         nomeCurto: "4. Desafio: Casa do Pai Natal",
-        titulo: "Desafio Final I — Localizar a Casa no Ponto Mais Alto",
-        cenario: "Na colina da cidade, a Casa do Pai Natal situa-se no ponto mais alto, na abcissa x = 4 e à altitude de 9 unidades, com abertura dada por a = -0,5. Ajusta a, h e k para colocar o marcador no topo.",
-        def: { a: -0.5, h: 4, k: 9 },
+        titulo: "Desafio Final I — Encontrar a Casa pela Equação Completa",
+        cenario: "O mapa antigo da montanha indica que o perfil da colina onde está a Casa do Pai Natal segue a equação completa do 2.º grau f(x) = -0,5x² + 4x + 1. Descobre onde está o ponto mais alto (a casa) e ajusta a, h e k no gráfico para sobrepor a curva.",
+        def: { a: -1, h: 0, k: 2 },
+        alvo: {
+          a: -0.5,
+          h: 4,
+          k: 9,
+          texto: "Colina da Casa do Pai Natal: f(x) = -0,5x² + 4x + 1"
+        },
         perguntas: [
-          "1. Quais são os valores de a, h e k que colocam a Casa do Pai Natal no ponto mais alto? Quais são as coordenadas desse ponto?",
-          "2. Escreve a equação da função que modela o perfil da colina e indica a monotonia da subida até à casa e da descida depois dela.",
-          "3. Por que razão este ponto é um máximo absoluto e não um mínimo?"
+          "1. A partir da equação completa f(x) = -0,5x² + 4x + 1, determina as coordenadas (h, k) da Casa do Pai Natal (vértice máximo).",
+          "2. Escreve a equação da colina na forma f(x) = a(x - h)² + k e confirma no gráfico que a curva azul coincide com a colina tracejada.",
+          "3. Indica o valor da altitude máxima da casa e os intervalos de monotonia da subida e da descida."
         ],
-        dica: "a = -0,5, h = 4 e k = 9 dão o vértice máximo (4, 9). A função cresce em ]-∞, 4] e decresce em [4, +∞[.",
-        sintese: "Com a = -0,5, h = 4 e k = 9, f(x) = -0,5(x - 4)² + 9 tem vértice máximo em (4, 9) (máximo 9 em x = 4), crescendo em ]-∞, 4] e decrescendo em [4, +∞[."
+        dica: "Com a = -0,5, b = 4 e c = 1: h = -b/(2a) = -4 / (2 × (-0,5)) = 4 e k = f(4) = -0,5(16) + 16 + 1 = 9. Assim f(x) = -0,5(x - 4)² + 9.",
+        sintese: "A partir de f(x) = -0,5x² + 4x + 1: h = 4 e k = 9, logo a Casa do Pai Natal fica em (4, 9), com altitude máxima 9, crescendo em ]-∞, 4] e decrescendo em [4, +∞[."
       },
       {
-        nomeCurto: "5. Desafio: Rota do Trenó",
-        titulo: "Desafio Final II — Equação a Partir do Cume e de Outro Ponto",
-        cenario: "O trenó parte do solo em (0, 0) e atinge o ponto mais alto da cidade (a Casa do Pai Natal) em x = 3 com altura máxima 4,5. Descobre a, h e k e testa no gráfico.",
-        def: { a: -0.5, h: 3, k: 4.5 },
+        nomeCurto: "5. Desafio: Largura da Cidade",
+        titulo: "Desafio Final II — Distância Entre os Zeros (Tamanho da Cidade)",
+        cenario: "A colina nevada da cidade tem perfil dado por f(x) = -0,5x² + 3x + 3,5 (com x e f(x) em metros). Os dois extremos da cidade ficam exatamente nos pontos onde a colina toca o solo (os zeros da função). Descobre a largura total da cidade!",
+        def: { a: -0.5, h: 3, k: 8 },
+        alvo: null,
         perguntas: [
-          "1. A partir do ponto mais alto (3; 4,5), escreve f(x) = a(x - 3)² + 4,5 e calcula o valor de a usando o ponto (0, 0).",
-          "2. Apresenta a equação completa da trajetória e confirma a altitude em x = 3.",
-          "3. Em que intervalos a altitude do trenó está a aumentar e em que intervalos está a diminuir?"
+          "1. Aplica a fórmula resolvente à equação -0,5x² + 3x + 3,5 = 0 para encontrar as abcissas dos dois zeros (os dois extremos da cidade).",
+          "2. A quantos metros está um zero do outro? Qual é, portanto, a largura da cidade?",
+          "3. Escreve f(x) = -0,5x² + 3x + 3,5 na forma canónica a(x - h)² + k e indica a altura máxima da cidade acima do solo."
         ],
-        dica: "0 = a(0 - 3)² + 4,5 => 9a = -4,5 => a = -0,5. Logo f(x) = -0,5(x - 3)² + 4,5; cresce em ]-∞, 3] e decresce em [3, +∞[.",
-        sintese: "Com vértice (3; 4,5) e ponto (0, 0): 9a = -4,5 => a = -0,5. Equação: f(x) = -0,5(x - 3)² + 4,5; cresce em ]-∞, 3] e decresce em [3, +∞[."
+        dica: "Para -0,5x² + 3x + 3,5 = 0: Δ = 3² - 4(-0,5)(3,5) = 9 + 7 = 16. Logo x = (-3 ± 4)/(-1), donde x₁ = -1 e x₂ = 7. Distância = 7 - (-1) = 8 metros. O vértice é (3, 8).",
+        sintese: "Zeros de -0,5x² + 3x + 3,5 = 0: x₁ = -1 e x₂ = 7. A distância entre os zeros é |7 - (-1)| = 8 metros (largura da cidade). Forma canónica: f(x) = -0,5(x - 3)² + 8 (altura máxima 8 m)."
       }
     ];
 
@@ -404,7 +432,7 @@ REGRAS DO JOGO
     function formatarEquacao(a, h, k) {
       const hStr = h >= 0 ? `x - ${h}` : `x + ${Math.abs(h)}`;
       const kStr = k >= 0 ? ` + ${k}` : ` - ${Math.abs(k)}`;
-      return `f(x) = ${a}(${hStr})²${kStr}`;
+      return `Curva azul: f(x) = ${a}(${hStr})²${kStr}`;
     }
 
     function desenharGrafico() {
@@ -424,7 +452,7 @@ REGRAS DO JOGO
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, width, height);
 
-      const xMin = -8, xMax = 8;
+      const xMin = -8, xMax = 10;
       const yMin = -6, yMax = 12;
       const toPxX = (x) => ((x - xMin) / (xMax - xMin)) * width;
       const toPxY = (y) => height - ((y - yMin) / (yMax - yMin)) * height;
@@ -464,7 +492,7 @@ REGRAS DO JOGO
       ctx.font = "11px Arial";
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      for (let x = -6; x <= 6; x += 2) {
+      for (let x = -6; x <= 8; x += 2) {
         if (x !== 0) ctx.fillText(x, toPxX(x), Math.min(height - 16, Math.max(4, oy + 4)));
       }
       ctx.textAlign = "right";
@@ -473,7 +501,31 @@ REGRAS DO JOGO
         if (y !== 0) ctx.fillText(y, Math.min(width - 6, Math.max(20, ox - 6)), toPxY(y));
       }
 
-      // Parábola f(x) = a(x - h)^2 + k
+      // Parábola alvo (tracejada vermelha), se existir na etapa
+      const alvo = etapas[indice].alvo;
+      if (alvo) {
+        ctx.save();
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        let startedAlvo = false;
+        for (let px = 0; px <= width; px += 2) {
+          const x = xMin + (px / width) * (xMax - xMin);
+          const y = alvo.a * Math.pow(x - alvo.h, 2) + alvo.k;
+          const py = toPxY(y);
+          if (!startedAlvo) {
+            ctx.moveTo(px, py);
+            startedAlvo = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Parábola controlada pelos seletores f(x) = a(x - h)^2 + k
       const { a, h, k } = params;
       ctx.strokeStyle = "#2563eb";
       ctx.lineWidth = 2.8;
@@ -492,10 +544,24 @@ REGRAS DO JOGO
       }
       ctx.stroke();
 
+      // Zeros reais da curva azul (se existirem)
+      const disc = -k / a;
+      if (disc >= 0) {
+        const raiz = Math.sqrt(disc);
+        const zeros = raiz === 0 ? [h] : [h - raiz, h + raiz];
+        zeros.forEach(z => {
+          const zx = toPxX(z);
+          ctx.fillStyle = "#16a34a";
+          ctx.beginPath();
+          ctx.arc(zx, oy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
       // Vértice V(h, k)
       const vx = toPxX(h);
       const vy = toPxY(k);
-      ctx.fillStyle = "#dc2626";
+      ctx.fillStyle = "#1d4ed8";
       ctx.beginPath();
       ctx.arc(vx, vy, 5.5, 0, Math.PI * 2);
       ctx.fill();
@@ -519,6 +585,19 @@ REGRAS DO JOGO
       document.getElementById("num-k").value = k;
 
       document.getElementById("equacao-atual").textContent = formatarEquacao(a, h, k);
+
+      const alvo = etapas[indice].alvo;
+      const boxAlvo = document.getElementById("equacao-alvo-box");
+      if (alvo) {
+        boxAlvo.classList.remove("oculto");
+        const coincidiu = a === alvo.a && h === alvo.h && k === alvo.k;
+        boxAlvo.textContent = coincidiu
+          ? `${alvo.texto} ✓ (Sobreposta!)`
+          : `${alvo.texto} (tracejado vermelho)`;
+      } else {
+        boxAlvo.classList.add("oculto");
+      }
+
       desenharGrafico();
     }
 
