@@ -79,13 +79,8 @@
       cursor: pointer;
     }
 
-    button:hover:not(:disabled) {
+    button:hover {
       background-color: var(--cinza-hover);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
     }
 
     .navegacao-etapas {
@@ -301,7 +296,7 @@ REGRAS DO JOGO
 1. O jogo tem 5 etapas: 3 de exploração (monotonia, extremos e fórmula resolvente) e 2 de desafio final.
 2. Em qualquer etapa, altera a, h e k nos seletores ao lado e observa a curva no gráfico.
 3. Nas perguntas de opções, seleciona a opção correta; nas perguntas de escrita, regista o teu raciocínio ou conjetura.
-4. O Desafio 5 só fica acessível depois de concluíres o Desafio 4 (Casa do Pai Natal).
+4. Podes navegar livremente entre a Introdução e qualquer etapa.
 5. Usa "Dica" sempre que precisares de orientação e consulta o resumo final no último desafio.</div>
 
       <div style="text-align: right;">
@@ -561,17 +556,6 @@ REGRAS DO JOGO
       et.perguntas.map(p => (p.tipo === "opcao" ? null : ""))
     );
 
-    function desafio4Concluido() {
-      const resp4 = estadoRespostas[3];
-      const p4 = etapas[3].perguntas;
-      const opcoesCertas =
-        resp4[0] === p4[0].correta &&
-        resp4[1] === p4[1].correta &&
-        resp4[2] === p4[2].correta;
-      const conjeturaEscrita = typeof resp4[3] === "string" && resp4[3].trim().length > 0;
-      return opcoesCertas && conjeturaEscrita;
-    }
-
     function guardarTextosAtuais() {
       if (indiceAtual < 0) return;
       etapas[indiceAtual].perguntas.forEach((p, i) => {
@@ -593,18 +577,12 @@ REGRAS DO JOGO
       btnIntro.onclick = () => irParaIndice(-1);
       barra.appendChild(btnIntro);
 
-      const desbloqueado5 = desafio4Concluido();
-
       etapas.forEach((et, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-etapa" + (indiceAtual === idx ? " ativa" : "");
-        const bloqueado = idx === 4 && !desbloqueado5;
-        btn.textContent = bloqueado ? `${et.nomeCurto} 🔒` : et.nomeCurto;
-        btn.disabled = bloqueado;
-        btn.onclick = () => {
-          if (!bloqueado) irParaIndice(idx);
-        };
+        btn.textContent = et.nomeCurto;
+        btn.onclick = () => irParaIndice(idx);
         barra.appendChild(btn);
       });
     }
@@ -836,8 +814,6 @@ REGRAS DO JOGO
             btnOp.onclick = () => {
               estadoRespostas[indiceAtual][idxP] = idxOp;
               construirPerguntas();
-              construirBarraNavegacao();
-              atualizarBotaoProxima();
             };
 
             linhaOpcoes.appendChild(btnOp);
@@ -852,29 +828,12 @@ REGRAS DO JOGO
           ta.value = respostasEtapa[idxP] || "";
           ta.oninput = () => {
             estadoRespostas[indiceAtual][idxP] = ta.value;
-            construirBarraNavegacao();
-            atualizarBotaoProxima();
           };
           div.appendChild(ta);
         }
 
         box.appendChild(div);
       });
-    }
-
-    function atualizarBotaoProxima() {
-      const btnProx = document.getElementById("btn-proxima");
-      if (indiceAtual === 3) {
-        const pronta = desafio4Concluido();
-        btnProx.disabled = !pronta;
-        btnProx.textContent = pronta ? "Próxima (Desafio 5) →" : "Completa o Desafio 4 para avançar 🔒";
-      } else if (indiceAtual === etapas.length - 1) {
-        btnProx.disabled = false;
-        btnProx.textContent = "Ver Resumo Final →";
-      } else {
-        btnProx.disabled = false;
-        btnProx.textContent = "Próxima →";
-      }
     }
 
     function mostrarResumo() {
@@ -930,12 +889,11 @@ REGRAS DO JOGO
       document.getElementById("lbl-progresso").textContent = `Etapa ${indiceAtual + 1} de ${etapas.length}`;
       document.getElementById("lbl-titulo").textContent = et.titulo;
       document.getElementById("lbl-cenario").textContent = et.cenario;
+      document.getElementById("btn-proxima").textContent =
+        indiceAtual === etapas.length - 1 ? "Ver Resumo Final →" : "Próxima →";
 
       construirPerguntas();
       atualizarPainelAHK();
-
-      document.getElementById("btn-anterior").disabled = false;
-      atualizarBotaoProxima();
     }
 
     ["a", "h", "k"].forEach(chave => {
@@ -962,8 +920,6 @@ REGRAS DO JOGO
 
     document.getElementById("btn-proxima").onclick = () => {
       guardarTextosAtuais();
-      if (indiceAtual === 3 && !desafio4Concluido()) return;
-
       if (indiceAtual < etapas.length - 1) {
         irParaIndice(indiceAtual + 1);
       } else {
