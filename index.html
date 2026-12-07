@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Casa no Ponto Mais Alto — Função Quadrática (GeoGebra)</title>
+  <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+  <style>
+    :root {
+      --azul-fundo: #0f3d7a;
+      --azul-painel: #164e96;
+      --azul-campo: #0a2a54;
+      --azul-borda: #60a5fa;
+      --branco: #ffffff;
+      --cinza-hover: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: var(--azul-fundo);
+      color: var(--branco);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .painel {
+      background-color: var(--azul-painel);
+      border: 1px solid var(--azul-borda);
+      border-radius: 8px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+      color: var(--branco);
+    }
+
+    .texto-caixa {
+      background-color: var(--azul-campo);
+      border-radius: 6px;
+      padding: 16px;
+      line-height: 1.55;
+      white-space: pre-line;
+      margin-bottom: 18px;
+      color: var(--branco);
+    }
+
+    button {
+      background-color: var(--branco);
+      color: var(--azul-fundo);
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: var(--cinza-hover);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .barra-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .navegacao-etapas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .btn-etapa.ativa {
+      outline: 3px solid var(--branco);
+      outline-offset: 2px;
+    }
+
+    .grelha-exploracao {
+      display: grid;
+      grid-template-columns: 0.85fr 1.35fr;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 940px) {
+      .grelha-exploracao {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .controlo-ahk {
+      background-color: var(--azul-campo);
+      border: 1px solid var(--azul-borda);
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .controlo-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .input-num {
+      width: 72px;
+      background-color: var(--azul-painel);
+      color: var(--branco);
+      border: 1px solid var(--azul-borda);
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--branco);
+      cursor: pointer;
+    }
+
+    .equacao-caixa {
+      background-color: var(--azul-campo);
+      border: 1px solid var(--azul-borda);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: Consolas, monospace;
+      font-size: 15px;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .resumo-leituras {
+      background-color: var(--azul-campo);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .ggb-shell {
+      background-color: var(--azul-campo);
+      border: 1px solid var(--azul-borda);
+      border-radius: 6px;
+      padding: 12px;
+    }
+
+    #ggb-container {
+      width: 100%;
+      min-height: 450px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bloco-pergunta {
+      margin-bottom: 16px;
+    }
+
+    .pergunta-texto {
+      display: block;
+      font-weight: bold;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      background-color: var(--azul-campo);
+      color: var(--branco);
+      border: 1px solid var(--azul-borda);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 14px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      background-color: var(--azul-campo);
+      border-left: 4px solid var(--branco);
+      border-radius: 4px;
+      padding: 12px 14px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .oculto {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section id="ecra-capa" class="painel">
+      <h1>RUMO AO TOPO DA CIDADE • FUNÇÃO QUADRÁTICA</h1>
+      <h2>História e Regras do Jogo</h2>
+
+      <div class="texto-caixa">HISTÓRIA: À PROCURA DA CASA DO PAI NATAL
+Na véspera de Natal, a colina nevada da cidade está coberta por um manto branco e o perfil do terreno segue uma curva parabólica dada por:
+f(x) = a(x - h)² + k, com a ≠ 0.
+
+As luzes festivas estão desligadas e o mapa do trenó precisa de ser calibrado. A lenda local diz que a Casa do Pai Natal fica exatamente no ponto mais alto da cidade — o vértice máximo da curva. Ao longo das etapas, vais alterar a, h e k no GeoGebra para compreender a monotonia, os extremos e a equação da função, até localizares o ponto mais alto no desafio final.
+
+REGRAS DO JOGO
+1. O jogo tem 5 etapas: 3 de exploração (monotonia, extremos e equação) e 2 de desafio final.
+2. Em qualquer etapa, podes alterar a, h e k pelos controlos deslizantes ou escrevendo o número, atualizando o GeoGebra na própria página.
+3. Responde às perguntas de cada etapa com clareza.
+4. Usa "Dica" se precisares de apoio e "Registar e Descobrir" para guardar e ver a síntese.
+5. No final, podes rever o resumo completo das tuas respostas.</div>
+
+      <div style="text-align: right;">
+        <button id="btn-iniciar" type="button">Iniciar Jogo →</button>
+      </div>
+    </section>
+
+    <section id="ecra-jogo" class="oculto">
+      <div class="barra-topo">
+        <h2 id="lbl-progresso" style="margin: 0;">Etapa 1 de 5</h2>
+        <button id="btn-capa" type="button">Capa (História e Regras)</button>
+      </div>
+
+      <div id="barra-etapas" class="navegacao-etapas"></div>
+
+      <div class="painel">
+        <h2 id="lbl-titulo" style="margin-bottom: 6px;"></h2>
+        <p id="lbl-cenario" style="line-height: 1.5; margin-bottom: 16px;"></p>
+
+        <div class="grelha-exploracao">
+          <div>
+            <div class="controlo-ahk">
+              <div class="controlo-topo">
+                <label for="slider-a">Parâmetro a (abertura / concavidade)</label>
+                <input id="num-a" class="input-num" type="number" step="0.25" value="-0.5" />
+              </div>
+              <input id="slider-a" type="range" min="-3" max="3" step="0.25" value="-0.5" />
+            </div>
+
+            <div class="controlo-ahk">
+              <div class="controlo-topo">
+                <label for="slider-h">Parâmetro h (abcissa do vértice)</label>
+                <input id="num-h" class="input-num" type="number" step="0.5" value="2" />
+              </div>
+              <input id="slider-h" type="range" min="-6" max="6" step="0.5" value="2" />
+            </div>
+
+            <div class="controlo-ahk">
+              <div class="controlo-topo">
+                <label for="slider-k">Parâmetro k (ordenada do vértice)</label>
+                <input id="num-k" class="input-num" type="number" step="0.5" value="5" />
+              </div>
+              <input id="slider-k" type="range" min="-6" max="10" step="0.5" value="5" />
+            </div>
+
+            <div id="equacao-atual" class="equacao-caixa"></div>
+            <div id="leituras-atuais" class="resumo-leituras"></div>
+          </div>
+
+          <div class="ggb-shell">
+            <p id="lbl-ggb-dica" style="margin-bottom: 8px; font-size: 14px;"></p>
+            <div id="ggb-container"></div>
+          </div>
+        </div>
+
+        <div id="bloco-perguntas"></div>
+
+        <div class="acoes">
+          <button id="btn-anterior" type="button">← Anterior</button>
+          <button id="btn-dica" type="button">Dica</button>
+          <button id="btn-registar" type="button">Registar e Descobrir</button>
+          <button id="btn-proxima" type="button">Próxima →</button>
+        </div>
+
+        <div id="lbl-feedback" class="feedback">
+          Altera a, h e k no GeoGebra, responde às questões e clica em "Registar e Descobrir".
+        </div>
+      </div>
+
+      <div id="painel-resumo" class="painel oculto">
+        <h3>Resumo das Descobertas e Respostas</h3>
+        <div id="conteudo-resumo" class="texto-caixa"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const etapas = [
+      {
+        nomeCurto: "1. Monotonia",
+        titulo: "Crescimento e Decrescimento da Curva",
+        cenario: "Altera a, h e k no GeoGebra e observa em que intervalos a função f(x) = a(x - h)² + k é crescente ou decrescente.",
+        ggbDica: "A curva f(x) e o ponto V = (h, k) estão desenhados no GeoGebra. Move a, h e k para ver a monotonia mudar.",
+        def: { a: -0.5, h: 2, k: 5 },
+        perguntas: [
+          "1. Quando a < 0, em que intervalo a função é crescente e em que intervalo é decrescente? E quando a > 0?",
+          "2. Se mudares h de 2 para -3 (mantendo o sinal de a), como se alteram os intervalos de monotonia?",
+          "3. O valor de k altera os intervalos onde a função cresce ou decresce? Justifica a partir do gráfico."
+        ],
+        dica: "A monotonia muda na abcissa x = h. Para a < 0: crescente em ]-∞, h] e decrescente em [h, +∞[. O parâmetro k desloca na vertical e não muda a monotonia.",
+        sintese: "A monotonia depende de a e de h (abcissa x = h), não de k. Para a < 0: crescente em ]-∞, h] e decrescente em [h, +∞[; para a > 0: decrescente em ]-∞, h] e crescente em [h, +∞[."
+      },
+      {
+        nomeCurto: "2. Extremos",
+        titulo: "Máximos e Mínimos da Função Quadrática",
+        cenario: "Explora o ponto V = (h, k) no GeoGebra para perceber quando existe máximo absoluto ou mínimo absoluto e qual é o seu valor.",
+        ggbDica: "Observa a altura do ponto V = (h, k) quando a é negativo (topo) e quando a é positivo (vale).",
+        def: { a: -1, h: 1, k: 4 },
+        perguntas: [
+          "1. Em que condições o vértice V(h, k) corresponde a um máximo absoluto? Qual é o valor desse máximo e onde é atingido?",
+          "2. Quando existe mínimo absoluto em vez de máximo absoluto?",
+          "3. Escreve o contradomínio da função em função de k quando a < 0 e quando a > 0."
+        ],
+        dica: "Há máximo absoluto k em x = h quando a < 0 (D'f = ]-∞, k]). Há mínimo absoluto k em x = h quando a > 0 (D'f = [k, +∞[).",
+        sintese: "Se a < 0, k é o máximo absoluto (atingido em x = h) e D'f = ]-∞, k]. Se a > 0, k é o mínimo absoluto (atingido em x = h) e D'f = [k, +∞[."
+      },
+      {
+        nomeCurto: "3. Equação da Função",
+        titulo: "Construir e Ler a Equação f(x) = a(x - h)² + k",
+        cenario: "Relaciona a expressão algébrica f(x) = a(x - h)² + k com o gráfico no GeoGebra, incluindo a passagem da forma canónica para ax² + bx + c.",
+        ggbDica: "Experimenta valores inteiros para a, h e k e confirma como a equação muda no painel à esquerda.",
+        def: { a: -2, h: 3, k: 6 },
+        perguntas: [
+          "1. Por que razão na equação f(x) = a(x - h)² + k aparece (x - h)² quando a abcissa do vértice é h?",
+          "2. Como determinas a equação da função se souberes o vértice V(h, k) e mais um ponto P(x₀, y₀) do gráfico?",
+          "3. Escreve na forma ax² + bx + c a função com a = -2, h = 3 e k = 6."
+        ],
+        dica: "Substitui (x₀, y₀) em y₀ = a(x₀ - h)² + k para resolver em ordem a a. Para a = -2, h = 3, k = 6: -2(x - 3)² + 6 = -2(x² - 6x + 9) + 6 = -2x² + 12x - 12.",
+        sintese: "Com vértice (h, k), usa-se f(x) = a(x - h)² + k e um ponto extra para achar a. Com a = -2, h = 3 e k = 6: f(x) = -2(x - 3)² + 6 = -2x² + 12x - 12."
+      },
+      {
+        nomeCurto: "4. Desafio: Casa do Pai Natal",
+        titulo: "Desafio Final I — Localizar a Casa no Ponto Mais Alto",
+        cenario: "Na colina da cidade, a Casa do Pai Natal situa-se no ponto mais alto, na abcissa x = 4 e à altitude de 9 unidades, com abertura dada por a = -0,5. Ajusta a, h e k no GeoGebra para colocar o marcador no topo.",
+        ggbDica: "Coloca a = -0.5, h = 4 e k = 9 no GeoGebra e verifica onde fica o ponto mais alto da curva.",
+        def: { a: -0.5, h: 4, k: 9 },
+        perguntas: [
+          "1. Quais são os valores de a, h e k que colocam a Casa do Pai Natal no ponto mais alto? Quais são as coordenadas desse ponto?",
+          "2. Escreve a equação da função que modela o perfil da colina e indica a monotonia da subida até à casa e da descida depois dela.",
+          "3. Por que razão este ponto é um máximo absoluto e não um mínimo?"
+        ],
+        dica: "a = -0,5, h = 4 e k = 9 dão o vértice máximo (4, 9). A função cresce em ]-∞, 4] e decresce em [4, +∞[.",
+        sintese: "Com a = -0,5, h = 4 e k = 9, f(x) = -0,5(x - 4)² + 9 tem vértice máximo em (4, 9) (máximo 9 em x = 4), crescendo em ]-∞, 4] e decrescendo em [4, +∞[."
+      },
+      {
+        nomeCurto: "5. Desafio: Rota do Trenó",
+        titulo: "Desafio Final II — Equação a Partir do Cume e de Outro Ponto",
+        cenario: "O trenó parte do solo em (0, 0) e atinge o ponto mais alto da cidade (a Casa do Pai Natal) em x = 3 com altura máxima 4,5. Descobre a, h e k e testa no GeoGebra.",
+        ggbDica: "Define h = 3 e k = 4.5, e ajusta a até a curva passar por (0, 0).",
+        def: { a: -0.5, h: 3, k: 4.5 },
+        perguntas: [
+          "1. A partir do ponto mais alto (3; 4,5), escreve f(x) = a(x - 3)² + 4,5 e calcula o valor de a usando o ponto (0, 0).",
+          "2. Apresenta a equação completa da trajetória e confirma a altitude em x = 3.",
+          "3. Em que intervalos a altitude do trenó está a aumentar e em que intervalos está a diminuir?"
+        ],
+        dica: "0 = a(0 - 3)² + 4,5 => 9a = -4,5 => a = -0,5. Logo f(x) = -0,5(x - 3)² + 4,5; cresce em ]-∞, 3] e decresce em [3, +∞[.",
+        sintese: "Com vértice (3; 4,5) e ponto (0, 0): 9a = -4,5 => a = -0,5. Equação: f(x) = -0,5(x - 3)² + 4,5; cresce em ]-∞, 3] e decresce em [3, +∞[."
+      }
+    ];
+
+    let indice = 0;
+    let params = { ...etapas[0].def };
+    let ggbApi = null;
+    const respostas = etapas.map(() => ({ r1: "", r2: "", r3: "" }));
+
+    function guardarRespostas() {
+      respostas[indice] = {
+        r1: (document.getElementById("txt-p1")?.value || "").trim(),
+        r2: (document.getElementById("txt-p2")?.value || "").trim(),
+        r3: (document.getElementById("txt-p3")?.value || "").trim()
+      };
+    }
+
+    function formatarEquacao(a, h, k) {
+      const hStr = h >= 0 ? `x - ${h}` : `x + ${Math.abs(h)}`;
+      const kStr = k >= 0 ? ` + ${k}` : ` - ${Math.abs(k)}`;
+      return `f(x) = ${a}(${hStr})²${kStr}`;
+    }
+
+    function atualizarPainelAHK() {
+      const { a, h, k } = params;
+      document.getElementById("slider-a").value = a;
+      document.getElementById("num-a").value = a;
+      document.getElementById("slider-h").value = h;
+      document.getElementById("num-h").value = h;
+      document.getElementById("slider-k").value = k;
+      document.getElementById("num-k").value = k;
+
+      document.getElementById("equacao-atual").textContent = formatarEquacao(a, h, k);
+
+      const tipoExtremo = a < 0
+        ? `Máximo absoluto: ${k} (em x = ${h})`
+        : `Mínimo absoluto: ${k} (em x = ${h})`;
+      const monotoniaTxt = a < 0
+        ? `Crescente em ]-∞, ${h}]  |  Decrescente em [${h}, +∞[`
+        : `Decrescente em ]-∞, ${h}]  |  Crescente em [${h}, +∞[`;
+      const contradomTxt = a < 0 ? `]-∞, ${k}]` : `[${k}, +∞[`;
+
+      document.getElementById("leituras-atuais").innerHTML =
+        `<strong>Vértice:</strong> (${h}, ${k})<br>` +
+        `<strong>Extremo:</strong> ${tipoExtremo}<br>` +
+        `<strong>Monotonia:</strong> ${monotoniaTxt}<br>` +
+        `<strong>Contradomínio:</strong> ${contradomTxt}`;
+
+      if (ggbApi) {
+        ggbApi.evalCommand(`a = ${a}`);
+        ggbApi.evalCommand(`h = ${h}`);
+        ggbApi.evalCommand(`k = ${k}`);
+        ggbApi.evalCommand(`f(x) = a * (x - h)^2 + k`);
+        ggbApi.evalCommand(`V = (h, k)`);
+      }
+    }
+
+    function sincronizarValor(chave, novoValor) {
+      let val = parseFloat(novoValor);
+      if (Number.isNaN(val)) return;
+      if (chave === "a" && val === 0) val = 0.25;
+      params[chave] = val;
+      atualizarPainelAHK();
+    }
+
+    function construirBarraEtapas() {
+      const barra = document.getElementById("barra-etapas");
+      barra.innerHTML = "";
+      etapas.forEach((et, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-etapa" + (idx === indice ? " ativa" : "");
+        btn.textContent = et.nomeCurto;
+        btn.addEventListener("click", () => {
+          guardarRespostas();
+          indice = idx;
+          params = { ...etapas[indice].def };
+          renderEtapa();
+        });
+        barra.appendChild(btn);
+      });
+    }
+
+    function construirPerguntas() {
+      const box = document.getElementById("bloco-perguntas");
+      box.innerHTML = "";
+      const et = etapas[indice];
+      const reg = respostas[indice];
+
+      et.perguntas.forEach((texto, i) => {
+        const div = document.createElement("div");
+        div.className = "bloco-pergunta";
+
+        const lbl = document.createElement("label");
+        lbl.className = "pergunta-texto";
+        lbl.htmlFor = `txt-p${i + 1}`;
+        lbl.textContent = texto;
+
+        const ta = document.createElement("textarea");
+        ta.id = `txt-p${i + 1}`;
+        ta.placeholder = "Escreve aqui a tua resposta...";
+        ta.value = i === 0 ? reg.r1 : (i === 1 ? reg.r2 : reg.r3);
+
+        div.appendChild(lbl);
+        div.appendChild(ta);
+        box.appendChild(div);
+      });
+    }
+
+    function inicializarGeoGebra() {
+      const container = document.getElementById("ggb-container");
+      container.innerHTML = "";
+      ggbApi = null;
+
+      const largura = container.clientWidth || 680;
+      const applet = new GGBApplet({
+        appName: "graphing",
+        width: largura,
+        height: 450,
+        showToolBar: true,
+        showAlgebraInput: true,
+        showMenuBar: false,
+        language: "pt",
+        appletOnLoad: function(api) {
+          ggbApi = api;
+          atualizarPainelAHK();
+        }
+      }, true);
+      applet.inject("ggb-container");
+    }
+
+    function renderEtapa() {
+      const et = etapas[indice];
+      construirBarraEtapas();
+      document.getElementById("lbl-progresso").textContent = `Etapa ${indice + 1} de ${etapas.length}`;
+      document.getElementById("lbl-titulo").textContent = et.titulo;
+      document.getElementById("lbl-cenario").textContent = et.cenario;
+      document.getElementById("lbl-ggb-dica").textContent = et.ggbDica;
+
+      construirPerguntas();
+      atualizarPainelAHK();
+      inicializarGeoGebra();
+
+      document.getElementById("btn-anterior").disabled = indice === 0;
+      document.getElementById("btn-proxima").textContent =
+        indice === etapas.length - 1 ? "Ver Resumo Final →" : "Próxima →";
+      document.getElementById("lbl-feedback").textContent =
+        'Altera a, h e k no GeoGebra, responde às questões e clica em "Registar e Descobrir".';
+    }
+
+    function mostrarResumo() {
+      guardarRespostas();
+      const painel = document.getElementById("painel-resumo");
+      painel.classList.remove("oculto");
+      const linhas = etapas.map((et, i) => {
+        const reg = respostas[i];
+        return `[${i + 1}] ${et.titulo}\n` +
+               `Resposta 1: ${reg.r1 || "(não respondida)"}\n` +
+               `Resposta 2: ${reg.r2 || "(não respondida)"}\n` +
+               `Resposta 3: ${reg.r3 || "(não respondida)"}\n` +
+               `Síntese: ${et.sintese}\n` +
+               "------------------------------------------------------------";
+      });
+      document.getElementById("conteudo-resumo").textContent = linhas.join("\n\n");
+      painel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    ["a", "h", "k"].forEach(chave => {
+      document.getElementById(`slider-${chave}`).addEventListener("input", (e) => {
+        sincronizarValor(chave, e.target.value);
+      });
+      document.getElementById(`num-${chave}`).addEventListener("change", (e) => {
+        sincronizarValor(chave, e.target.value);
+      });
+    });
+
+    document.getElementById("btn-iniciar").addEventListener("click", () => {
+      document.getElementById("ecra-capa").classList.add("oculto");
+      document.getElementById("ecra-jogo").classList.remove("oculto");
+      params = { ...etapas[indice].def };
+      renderEtapa();
+    });
+
+    document.getElementById("btn-capa").addEventListener("click", () => {
+      guardarRespostas();
+      document.getElementById("ecra-jogo").classList.add("oculto");
+      document.getElementById("ecra-capa").classList.remove("oculto");
+    });
+
+    document.getElementById("btn-anterior").addEventListener("click", () => {
+      if (indice > 0) {
+        guardarRespostas();
+        indice -= 1;
+        params = { ...etapas[indice].def };
+        renderEtapa();
+      }
+    });
+
+    document.getElementById("btn-dica").addEventListener("click", () => {
+      document.getElementById("lbl-feedback").textContent = `Dica: ${etapas[indice].dica}`;
+    });
+
+    document.getElementById("btn-registar").addEventListener("click", () => {
+      guardarRespostas();
+      const reg = respostas[indice];
+      if (!reg.r1 || !reg.r2 || !reg.r3) {
+        document.getElementById("lbl-feedback").textContent =
+          "Preenche as três respostas antes de registar e descobrir.";
+        return;
+      }
+      document.getElementById("lbl-feedback").textContent =
+        `Resposta registada!\n• ${etapas[indice].sintese}`;
+    });
+
+    document.getElementById("btn-proxima").addEventListener("click", () => {
+      guardarRespostas();
+      if (indice < etapas.length - 1) {
+        indice += 1;
+        params = { ...etapas[indice].def };
+        renderEtapa();
+      } else {
+        mostrarResumo();
+      }
+    });
+  </script>
+</body>
+</html>
