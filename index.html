@@ -6,14 +6,12 @@
   <title>Rumo ao Topo da Cidade — Função Quadrática</title>
   <style>
     :root {
-      --preto-fundo: #000000;
-      --preto-painel: #0e0e0e;
-      --preto-campo: #161616;
-      --borda-suave: #343434;
+      --bordo-negro-fundo: #090103;
+      --bordo-negro-painel: #120306;
+      --bordo-negro-campo: #1b0509;
+      --borda-bordo: #3b0d16;
       --branco: #ffffff;
       --cinza-hover: #e5e5e5;
-      --bordo-escuro: #160407;
-      --bordo-borda: #3a1118;
       --verde-certo: #22c55e;
       --vermelho-erro: #ef4444;
     }
@@ -26,7 +24,7 @@
     body {
       margin: 0;
       padding: 20px;
-      background-color: var(--preto-fundo);
+      background-color: var(--bordo-negro-fundo);
       color: var(--branco);
     }
 
@@ -36,8 +34,8 @@
     }
 
     .painel {
-      background-color: var(--preto-painel);
-      border: 1px solid var(--borda-suave);
+      background-color: var(--bordo-negro-painel);
+      border: 1px solid var(--borda-bordo);
       border-radius: 8px;
       padding: 22px;
       margin-bottom: 18px;
@@ -57,11 +55,12 @@
       max-width: 100%;
       max-height: 320px;
       border-radius: 6px;
-      border: 1px solid var(--borda-suave);
+      border: 1px solid var(--borda-bordo);
     }
 
     .texto-caixa {
-      background-color: var(--preto-campo);
+      background-color: var(--bordo-negro-campo);
+      border: 1px solid var(--borda-bordo);
       border-radius: 6px;
       padding: 16px;
       line-height: 1.55;
@@ -72,7 +71,7 @@
 
     button {
       background-color: var(--branco);
-      color: var(--preto-fundo);
+      color: #000000;
       border: none;
       border-radius: 6px;
       padding: 10px 16px;
@@ -112,8 +111,8 @@
     }
 
     .seletor-bloco {
-      background-color: var(--preto-campo);
-      border: 1px solid var(--borda-suave);
+      background-color: var(--bordo-negro-campo);
+      border: 1px solid var(--borda-bordo);
       border-radius: 6px;
       padding: 12px 14px;
       margin-bottom: 12px;
@@ -129,9 +128,9 @@
 
     .input-num {
       width: 74px;
-      background-color: var(--preto-painel);
+      background-color: var(--bordo-negro-painel);
       color: var(--branco);
-      border: 1px solid var(--borda-suave);
+      border: 1px solid var(--borda-bordo);
       border-radius: 4px;
       padding: 4px 6px;
       font-weight: bold;
@@ -145,8 +144,8 @@
     }
 
     .equacao-caixa {
-      background-color: var(--preto-campo);
-      border: 1px solid var(--borda-suave);
+      background-color: var(--bordo-negro-campo);
+      border: 1px solid var(--borda-bordo);
       border-radius: 6px;
       padding: 12px;
       font-family: Consolas, monospace;
@@ -157,7 +156,7 @@
     }
 
     .alvo-caixa {
-      background-color: var(--preto-campo);
+      background-color: var(--bordo-negro-campo);
       border: 1px dashed #ef4444;
       border-radius: 6px;
       padding: 10px 12px;
@@ -171,7 +170,7 @@
       background-color: #ffffff;
       border-radius: 8px;
       padding: 10px;
-      border: 1px solid var(--borda-suave);
+      border: 1px solid var(--borda-bordo);
     }
 
     #grafico-canvas {
@@ -182,8 +181,8 @@
     }
 
     .bloco-pergunta {
-      background-color: var(--preto-campo);
-      border: 1px solid var(--borda-suave);
+      background-color: var(--bordo-negro-campo);
+      border: 1px solid var(--borda-bordo);
       border-radius: 6px;
       padding: 14px 16px;
       margin-bottom: 14px;
@@ -203,17 +202,17 @@
       flex-wrap: wrap;
     }
 
-    select.select-bordo {
+    select.caixa-escolha {
       appearance: none;
       -webkit-appearance: none;
-      background-color: var(--bordo-escuro);
+      background-color: #242424;
       color: var(--branco);
-      border: 1px solid var(--bordo-borda);
+      border: 1px solid #4a4a4a;
       border-radius: 8px;
       padding: 10px 38px 10px 14px;
       font-size: 14px;
       font-weight: bold;
-      min-width: 260px;
+      min-width: 270px;
       max-width: 100%;
       cursor: pointer;
       background-image: url("data:image/svg+xml;utf8,<svg fill='%23ffffff' height='20' viewBox='0 0 24 24' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
@@ -221,8 +220,8 @@
       background-position: right 10px center;
     }
 
-    select.select-bordo:focus {
-      outline: 2px solid #7f1d1d;
+    select.caixa-escolha:focus {
+      outline: 2px solid #737373;
       outline-offset: 1px;
     }
 
@@ -249,9 +248,9 @@
     textarea {
       width: 100%;
       min-height: 76px;
-      background-color: var(--preto-painel);
+      background-color: var(--bordo-negro-painel);
       color: var(--branco);
-      border: 1px solid var(--borda-suave);
+      border: 1px solid var(--borda-bordo);
       border-radius: 6px;
       padding: 10px;
       font-size: 14px;
@@ -268,7 +267,7 @@
 
     .feedback {
       margin-top: 14px;
-      background-color: var(--preto-campo);
+      background-color: var(--bordo-negro-campo);
       border-left: 4px solid var(--branco);
       border-radius: 4px;
       padding: 12px 14px;
@@ -798,7 +797,7 @@ REGRAS DO JOGO
           linha.className = "linha-select";
 
           const sel = document.createElement("select");
-          sel.className = "select-bordo";
+          sel.className = "caixa-escolha";
 
           const optPlaceholder = document.createElement("option");
           optPlaceholder.value = "";
