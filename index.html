@@ -282,7 +282,7 @@
   <div class="container">
     <div id="barra-etapas" class="navegacao-etapas"></div>
 
-    <!-- ECRÃ 0: INTRODUÇÃO -->
+    <!-- ECRÃ DE INTRODUÇÃO -->
     <section id="ecra-introducao" class="painel">
       <h1>RUMO AO TOPO DA CIDADE • FUNÇÃO QUADRÁTICA</h1>
       <h2>Introdução — História e Regras do Jogo</h2>
@@ -309,7 +309,7 @@ REGRAS DO JOGO
       </div>
     </section>
 
-    <!-- ECRÃS 1 A 5: JOGO -->
+    <!-- ECRÃS DAS ETAPAS -->
     <section id="ecra-jogo" class="oculto">
       <div class="painel">
         <h2 id="lbl-progresso" style="margin-bottom: 6px;"></h2>
@@ -554,11 +554,9 @@ REGRAS DO JOGO
       }
     ];
 
-    // Estado: -1 = Introdução; 0..4 = Etapas 1..5
     let indiceAtual = -1;
     let params = { ...etapas[0].def };
 
-    // Guardar escolhas (índice da opção escolhida ou null) e textos escritos
     const estadoRespostas = etapas.map(et =>
       et.perguntas.map(p => (p.tipo === "opcao" ? null : ""))
     );
@@ -584,6 +582,16 @@ REGRAS DO JOGO
       });
     }
 
+    function irParaIndice(novoIndice) {
+      if (novoIndice === 4 && !desafio4Concluido()) return;
+      guardarTextosAtuais();
+      indiceAtual = novoIndice;
+      if (indiceAtual >= 0) {
+        params = { ...etapas[indiceAtual].def };
+      }
+      renderizarEcra();
+    }
+
     function construirBarraNavegacao() {
       const barra = document.getElementById("barra-etapas");
       barra.innerHTML = "";
@@ -592,11 +600,7 @@ REGRAS DO JOGO
       btnIntro.type = "button";
       btnIntro.className = "btn-etapa" + (indiceAtual === -1 ? " ativa" : "");
       btnIntro.textContent = "Introdução";
-      btnIntro.addEventListener("click", () => {
-        guardarTextosAtuais();
-        indiceAtual = -1;
-        renderizarEcra();
-      });
+      btnIntro.addEventListener("click", () => irParaIndice(-1));
       barra.appendChild(btnIntro);
 
       const desbloqueado5 = desafio4Concluido();
@@ -608,16 +612,7 @@ REGRAS DO JOGO
         const bloqueado = idx === 4 && !desbloqueado5;
         btn.textContent = bloqueado ? `${et.nomeCurto} 🔒` : et.nomeCurto;
         btn.disabled = bloqueado;
-        btn.title = bloqueado
-          ? "Conclui o Desafio 4 (todas as opções certas e a conjetura escrita) para desbloquear."
-          : "";
-        btn.addEventListener("click", () => {
-          if (idx === 4 && !desafio4Concluido()) return;
-          guardarTextosAtuais();
-          indiceAtual = idx;
-          params = { ...etapas[indiceAtual].def };
-          renderizarEcra();
-        });
+        btn.addEventListener("click", () => irParaIndice(idx));
         barra.appendChild(btn);
       });
     }
@@ -630,13 +625,13 @@ REGRAS DO JOGO
 
     function desenharGrafico() {
       const canvas = document.getElementById("grafico-canvas");
-      if (!canvas) return;
+      if (!canvas || indiceAtual < 0) return;
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
       const width = rect.width || 620;
       const height = rect.height || 430;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
 
       const ctx = canvas.getContext("2d");
       ctx.save();
@@ -650,7 +645,6 @@ REGRAS DO JOGO
       const toPxX = (x) => ((x - xMin) / (xMax - xMin)) * width;
       const toPxY = (y) => height - ((y - yMin) / (yMax - yMin)) * height;
 
-      // Grelha
       ctx.strokeStyle = "#e5e7eb";
       ctx.lineWidth = 1;
       for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x += 1) {
@@ -668,7 +662,6 @@ REGRAS DO JOGO
         ctx.stroke();
       }
 
-      // Eixos
       ctx.strokeStyle = "#374151";
       ctx.lineWidth = 1.8;
       const ox = toPxX(0);
@@ -680,7 +673,6 @@ REGRAS DO JOGO
       ctx.lineTo(ox, height);
       ctx.stroke();
 
-      // Números nos eixos
       ctx.fillStyle = "#374151";
       ctx.font = "11px Arial";
       ctx.textAlign = "center";
@@ -696,7 +688,6 @@ REGRAS DO JOGO
 
       const etAtual = etapas[indiceAtual];
 
-      // Parábola alvo (tracejada vermelha)
       if (etAtual.alvo) {
         ctx.save();
         ctx.strokeStyle = "#dc2626";
@@ -719,7 +710,6 @@ REGRAS DO JOGO
         ctx.restore();
       }
 
-      // Parábola controlada pelos seletores f(x) = a(x - h)^2 + k
       const { a, h, k } = params;
       ctx.strokeStyle = "#2563eb";
       ctx.lineWidth = 2.8;
@@ -738,7 +728,6 @@ REGRAS DO JOGO
       }
       ctx.stroke();
 
-      // Zeros reais (e destaque A e B na etapa 5)
       const disc = -k / a;
       if (disc >= 0) {
         const raiz = Math.sqrt(disc);
@@ -755,13 +744,11 @@ REGRAS DO JOGO
             ctx.font = "bold 13px Arial";
             ctx.textAlign = "center";
             ctx.textBaseline = "bottom";
-            const nomePonto = idxZ === 0 ? "A" : "B";
-            ctx.fillText(nomePonto, zx, oy - 8);
+            ctx.fillText(idxZ === 0 ? "A" : "B", zx, oy - 8);
           }
         });
       }
 
-      // Vértice V(h, k)
       const vx = toPxX(h);
       const vy = toPxY(k);
       ctx.fillStyle = "#1d4ed8";
@@ -837,7 +824,7 @@ REGRAS DO JOGO
           const escolhidaAtual = respostasEtapa[idxP];
           if (escolhidaAtual !== null) {
             const acertou = escolhidaAtual === p.correta;
-            statusDiv.textContent = acertou ? "✓ Certo!" : "✗ Opção incorreta. Tenta novamente.";
+            statusDiv.textContent = acertou ? "✓ Certo!" : "✗ Tenta novamente.";
             statusDiv.className = "estado-opcao " + (acertou ? "estado-certo" : "estado-errado");
           }
 
@@ -927,4 +914,61 @@ REGRAS DO JOGO
       const fb = document.getElementById("lbl-feedback");
       fb.classList.add("oculto");
 
-      if (indiceAtual === -1)
+      if (indiceAtual === -1) {
+        secIntro.classList.remove("oculto");
+        secJogo.classList.add("oculto");
+        return;
+      }
+
+      secIntro.classList.add("oculto");
+      secJogo.classList.remove("oculto");
+
+      const et = etapas[indiceAtual];
+      document.getElementById("lbl-progresso").textContent = `Etapa ${indiceAtual + 1} de ${etapas.length}`;
+      document.getElementById("lbl-titulo").textContent = et.titulo;
+      document.getElementById("lbl-cenario").textContent = et.cenario;
+
+      construirPerguntas();
+      atualizarPainelAHK();
+
+      document.getElementById("btn-anterior").disabled = false;
+      atualizarBotaoProxima();
+    }
+
+    ["a", "h", "k"].forEach(chave => {
+      document.getElementById(`slider-${chave}`).addEventListener("input", (e) => {
+        sincronizarValor(chave, e.target.value);
+      });
+      document.getElementById(`num-${chave}`).addEventListener("change", (e) => {
+        sincronizarValor(chave, e.target.value);
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      if (indiceAtual >= 0) desenharGrafico();
+    });
+
+    document.getElementById("btn-iniciar").addEventListener("click", () => irParaIndice(0));
+    document.getElementById("btn-anterior").addEventListener("click", () => irParaIndice(indiceAtual - 1));
+
+    document.getElementById("btn-dica").addEventListener("click", () => {
+      const fb = document.getElementById("lbl-feedback");
+      fb.textContent = `Dica: ${etapas[indiceAtual].dica}`;
+      fb.classList.remove("oculto");
+    });
+
+    document.getElementById("btn-proxima").addEventListener("click", () => {
+      guardarTextosAtuais();
+      if (indiceAtual === 3 && !desafio4Concluido()) return;
+
+      if (indiceAtual < etapas.length - 1) {
+        irParaIndice(indiceAtual + 1);
+      } else {
+        mostrarResumo();
+      }
+    });
+
+    renderizarEcra();
+  </script>
+</body>
+</html>
