@@ -7,11 +7,13 @@
   <style>
     :root {
       --preto-fundo: #000000;
-      --preto-painel: #111111;
-      --preto-campo: #1b1b1b;
-      --borda-suave: #3a3a3a;
+      --preto-painel: #0e0e0e;
+      --preto-campo: #161616;
+      --borda-suave: #343434;
       --branco: #ffffff;
       --cinza-hover: #e5e5e5;
+      --bordo-escuro: #160407;
+      --bordo-borda: #3a1118;
       --verde-certo: #22c55e;
       --vermelho-erro: #ef4444;
     }
@@ -194,47 +196,53 @@
       margin-bottom: 10px;
     }
 
-    .opcoes-lado {
+    .linha-select {
       display: flex;
+      align-items: center;
+      gap: 12px;
       flex-wrap: wrap;
-      gap: 10px;
-      align-items: stretch;
     }
 
-    .btn-opcao {
-      flex: 1 1 200px;
-      background-color: var(--branco);
-      color: var(--preto-fundo);
-      border: 2px solid transparent;
+    select.select-bordo {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--bordo-escuro);
+      color: var(--branco);
+      border: 1px solid var(--bordo-borda);
+      border-radius: 8px;
+      padding: 10px 38px 10px 14px;
+      font-size: 14px;
+      font-weight: bold;
+      min-width: 260px;
+      max-width: 100%;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml;utf8,<svg fill='%23ffffff' height='20' viewBox='0 0 24 24' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    select.select-bordo:focus {
+      outline: 2px solid #7f1d1d;
+      outline-offset: 1px;
+    }
+
+    .visto-verde {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
       border-radius: 6px;
-      padding: 10px 12px;
+      background-color: #16a34a;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: bold;
+      box-shadow: 0 0 0 1px #4ade80;
+    }
+
+    .aviso-tentar {
       font-size: 13px;
       font-weight: bold;
-      text-align: left;
-      line-height: 1.35;
-    }
-
-    .btn-opcao.selecionada-certa {
-      border-color: var(--verde-certo);
-      box-shadow: 0 0 0 2px var(--verde-certo);
-    }
-
-    .btn-opcao.selecionada-errada {
-      border-color: var(--vermelho-erro);
-      box-shadow: 0 0 0 2px var(--vermelho-erro);
-    }
-
-    .estado-opcao {
-      margin-top: 8px;
-      font-size: 13px;
-      font-weight: bold;
-    }
-
-    .estado-certo {
-      color: var(--verde-certo);
-    }
-
-    .estado-errado {
       color: var(--vermelho-erro);
     }
 
@@ -295,7 +303,7 @@ As luzes festivas estão desligadas e o mapa do trenó precisa de ser calibrado.
 REGRAS DO JOGO
 1. O jogo tem 5 etapas: 3 de exploração (monotonia, extremos e fórmula resolvente) e 2 de desafio final.
 2. Em qualquer etapa, altera a, h e k nos seletores ao lado e observa a curva no gráfico.
-3. Nas perguntas de opções, seleciona a opção correta; nas perguntas de escrita, regista o teu raciocínio ou conjetura.
+3. Nas perguntas de opções, escolhe na caixa de seleção; nas perguntas de escrita, regista o teu raciocínio ou conjetura.
 4. Podes navegar livremente entre a Introdução e qualquer etapa.
 5. Usa "Dica" sempre que precisares de orientação e consulta o resumo final no último desafio.</div>
 
@@ -786,41 +794,52 @@ REGRAS DO JOGO
         div.appendChild(lbl);
 
         if (p.tipo === "opcao") {
-          const linhaOpcoes = document.createElement("div");
-          linhaOpcoes.className = "opcoes-lado";
+          const linha = document.createElement("div");
+          linha.className = "linha-select";
 
-          const statusDiv = document.createElement("div");
-          statusDiv.className = "estado-opcao";
+          const sel = document.createElement("select");
+          sel.className = "select-bordo";
 
-          const escolhidaAtual = respostasEtapa[idxP];
-          if (escolhidaAtual !== null) {
-            const acertou = escolhidaAtual === p.correta;
-            statusDiv.textContent = acertou ? "✓ Certo!" : "✗ Tenta novamente.";
-            statusDiv.className = "estado-opcao " + (acertou ? "estado-certo" : "estado-errado");
-          }
+          const optPlaceholder = document.createElement("option");
+          optPlaceholder.value = "";
+          optPlaceholder.textContent = "...";
+          sel.appendChild(optPlaceholder);
 
           p.opcoes.forEach((txtOpcao, idxOp) => {
-            const btnOp = document.createElement("button");
-            btnOp.type = "button";
-            btnOp.className = "btn-opcao";
-            btnOp.textContent = txtOpcao;
-
-            if (escolhidaAtual === idxOp) {
-              btnOp.classList.add(
-                idxOp === p.correta ? "selecionada-certa" : "selecionada-errada"
-              );
+            const opt = document.createElement("option");
+            opt.value = String(idxOp);
+            opt.textContent = txtOpcao;
+            if (respostasEtapa[idxP] === idxOp) {
+              opt.selected = true;
             }
-
-            btnOp.onclick = () => {
-              estadoRespostas[indiceAtual][idxP] = idxOp;
-              construirPerguntas();
-            };
-
-            linhaOpcoes.appendChild(btnOp);
+            sel.appendChild(opt);
           });
 
-          div.appendChild(linhaOpcoes);
-          div.appendChild(statusDiv);
+          const indicacao = document.createElement("span");
+          const escolhida = respostasEtapa[idxP];
+          if (escolhida !== null && escolhida !== undefined) {
+            if (escolhida === p.correta) {
+              indicacao.className = "visto-verde";
+              indicacao.textContent = "✓";
+              indicacao.title = "Certo";
+            } else {
+              indicacao.className = "aviso-tentar";
+              indicacao.textContent = "Tenta novamente";
+            }
+          }
+
+          sel.onchange = () => {
+            if (sel.value === "") {
+              estadoRespostas[indiceAtual][idxP] = null;
+            } else {
+              estadoRespostas[indiceAtual][idxP] = Number(sel.value);
+            }
+            construirPerguntas();
+          };
+
+          linha.appendChild(sel);
+          if (indicacao.textContent) linha.appendChild(indicacao);
+          div.appendChild(linha);
         } else {
           const ta = document.createElement("textarea");
           ta.id = `txt-p-${idxP}`;
@@ -845,7 +864,7 @@ REGRAS DO JOGO
         const detalhes = et.perguntas.map((p, j) => {
           if (p.tipo === "opcao") {
             const esc = respEt[j];
-            const txtEsc = esc !== null ? p.opcoes[esc] : "(não selecionada)";
+            const txtEsc = esc !== null && esc !== undefined ? p.opcoes[esc] : "(não selecionada)";
             const estado = esc === p.correta ? "Certo" : "Por concluir";
             return `${p.texto}\n   → ${txtEsc} [${estado}]`;
           } else {
