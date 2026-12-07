@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A Casa no Ponto Mais Alto — Função Quadrática (GeoGebra)</title>
+  <title>Trajetória Parabólica — Função Quadrática (GeoGebra)</title>
   <script src="https://www.geogebra.org/apps/deployggb.js"></script>
   <style>
     :root {
-      --azul-fundo: #0f3d7a;
-      --azul-painel: #164e96;
-      --azul-campo: #0a2a54;
-      --azul-borda: #60a5fa;
+      --preto-fundo: #000000;
+      --preto-painel: #111111;
+      --preto-campo: #1b1b1b;
+      --borda-suave: #444444;
       --branco: #ffffff;
-      --cinza-hover: #e2e8f0;
+      --cinza-hover: #e5e5e5;
     }
 
     * {
@@ -23,7 +23,7 @@
     body {
       margin: 0;
       padding: 20px;
-      background-color: var(--azul-fundo);
+      background-color: var(--preto-fundo);
       color: var(--branco);
     }
 
@@ -33,8 +33,8 @@
     }
 
     .painel {
-      background-color: var(--azul-painel);
-      border: 1px solid var(--azul-borda);
+      background-color: var(--preto-painel);
+      border: 1px solid var(--borda-suave);
       border-radius: 8px;
       padding: 22px;
       margin-bottom: 18px;
@@ -45,8 +45,20 @@
       color: var(--branco);
     }
 
+    .imagem-capa {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .imagem-capa img {
+      max-width: 100%;
+      max-height: 320px;
+      border-radius: 6px;
+      border: 1px solid var(--borda-suave);
+    }
+
     .texto-caixa {
-      background-color: var(--azul-campo);
+      background-color: var(--preto-campo);
       border-radius: 6px;
       padding: 16px;
       line-height: 1.55;
@@ -57,7 +69,7 @@
 
     button {
       background-color: var(--branco);
-      color: var(--azul-fundo);
+      color: var(--preto-fundo);
       border: none;
       border-radius: 6px;
       padding: 10px 16px;
@@ -111,8 +123,8 @@
     }
 
     .controlo-ahk {
-      background-color: var(--azul-campo);
-      border: 1px solid var(--azul-borda);
+      background-color: var(--preto-campo);
+      border: 1px solid var(--borda-suave);
       border-radius: 6px;
       padding: 12px 14px;
       margin-bottom: 12px;
@@ -128,9 +140,9 @@
 
     .input-num {
       width: 72px;
-      background-color: var(--azul-painel);
+      background-color: var(--preto-painel);
       color: var(--branco);
-      border: 1px solid var(--azul-borda);
+      border: 1px solid var(--borda-suave);
       border-radius: 4px;
       padding: 4px 6px;
       font-weight: bold;
@@ -144,8 +156,8 @@
     }
 
     .equacao-caixa {
-      background-color: var(--azul-campo);
-      border: 1px solid var(--azul-borda);
+      background-color: var(--preto-campo);
+      border: 1px solid var(--borda-suave);
       border-radius: 6px;
       padding: 12px;
       font-family: Consolas, monospace;
@@ -156,7 +168,7 @@
     }
 
     .resumo-leituras {
-      background-color: var(--azul-campo);
+      background-color: var(--preto-campo);
       border-radius: 6px;
       padding: 12px 14px;
       font-size: 13px;
@@ -164,8 +176,8 @@
     }
 
     .ggb-shell {
-      background-color: var(--azul-campo);
-      border: 1px solid var(--azul-borda);
+      background-color: var(--preto-campo);
+      border: 1px solid var(--borda-suave);
       border-radius: 6px;
       padding: 12px;
     }
@@ -191,9 +203,9 @@
     textarea {
       width: 100%;
       min-height: 76px;
-      background-color: var(--azul-campo);
+      background-color: var(--preto-campo);
       color: var(--branco);
-      border: 1px solid var(--azul-borda);
+      border: 1px solid var(--borda-suave);
       border-radius: 6px;
       padding: 10px;
       font-size: 14px;
@@ -210,7 +222,7 @@
 
     .feedback {
       margin-top: 14px;
-      background-color: var(--azul-campo);
+      background-color: var(--preto-campo);
       border-left: 4px solid var(--branco);
       border-radius: 4px;
       padding: 12px 14px;
@@ -227,14 +239,11 @@
   <div class="container">
     <section id="ecra-capa" class="painel">
       <h1>RUMO AO TOPO DA CIDADE • FUNÇÃO QUADRÁTICA</h1>
-      <div style="text-align: center; margin-bottom: 16px;">
-  <img
-    src="pai.png"
-    alt="Casa do Pai Natal no topo da montanha com o trenó e as renas"
-    style="max-width: 100%; max-height: 320px; border-radius: 6px; border: 1px solid var(--azul-borda);"
-  />
-</div>
       <h2>História e Regras do Jogo</h2>
+
+      <div class="imagem-capa">
+        <img src="pai.png" alt="Casa do Pai Natal no topo da montanha com o trenó e as renas" />
+      </div>
 
       <div class="texto-caixa">HISTÓRIA: À PROCURA DA CASA DO PAI NATAL
 Na véspera de Natal, a colina nevada da cidade está coberta por um manto branco e o perfil do terreno segue uma curva parabólica dada por:
