@@ -300,4 +300,678 @@ As luzes festivas estão desligadas e o mapa do trenó precisa de ser calibrado.
 REGRAS DO JOGO
 1. O jogo tem 5 etapas: 3 de exploração (monotonia, extremos e fórmula resolvente) e 2 de desafio final.
 2. Em qualquer etapa, altera a, h e k nos seletores ao lado e observa a curva no gráfico.
-3. Nas
+3. Nas perguntas de opções, seleciona a opção correta; nas perguntas de escrita, regista o teu raciocínio ou conjetura.
+4. O Desafio 5 só fica acessível depois de concluíres o Desafio 4 (Casa do Pai Natal).
+5. Usa "Dica" sempre que precisares de orientação e consulta o resumo final no último desafio.</div>
+
+      <div style="text-align: right;">
+        <button id="btn-iniciar" type="button">Iniciar Jogo →</button>
+      </div>
+    </section>
+
+    <!-- ECRÃS DAS ETAPAS -->
+    <section id="ecra-jogo" class="oculto">
+      <div class="painel">
+        <h2 id="lbl-progresso" style="margin-bottom: 6px;"></h2>
+        <h3 id="lbl-titulo" style="margin-bottom: 8px;"></h3>
+        <p id="lbl-cenario" style="line-height: 1.5; margin-bottom: 16px;"></p>
+
+        <div class="grelha-lado">
+          <div>
+            <div class="seletor-bloco">
+              <div class="seletor-topo">
+                <label for="slider-a">a</label>
+                <input id="num-a" class="input-num" type="number" step="0.25" value="-0.5" />
+              </div>
+              <input id="slider-a" type="range" min="-3" max="3" step="0.25" value="-0.5" />
+            </div>
+
+            <div class="seletor-bloco">
+              <div class="seletor-topo">
+                <label for="slider-h">h</label>
+                <input id="num-h" class="input-num" type="number" step="0.5" value="2" />
+              </div>
+              <input id="slider-h" type="range" min="-6" max="6" step="0.5" value="2" />
+            </div>
+
+            <div class="seletor-bloco">
+              <div class="seletor-topo">
+                <label for="slider-k">k</label>
+                <input id="num-k" class="input-num" type="number" step="0.5" value="5" />
+              </div>
+              <input id="slider-k" type="range" min="-6" max="10" step="0.5" value="5" />
+            </div>
+
+            <div id="equacao-atual" class="equacao-caixa"></div>
+            <div id="equacao-alvo-box" class="alvo-caixa oculto"></div>
+          </div>
+
+          <div class="grafico-painel">
+            <canvas id="grafico-canvas"></canvas>
+          </div>
+        </div>
+
+        <div id="bloco-perguntas"></div>
+
+        <div class="acoes">
+          <button id="btn-anterior" type="button">← Anterior</button>
+          <button id="btn-dica" type="button">Dica</button>
+          <button id="btn-proxima" type="button">Próxima →</button>
+        </div>
+
+        <div id="lbl-feedback" class="feedback oculto"></div>
+      </div>
+
+      <div id="painel-resumo" class="painel oculto">
+        <h3>Resumo das Descobertas e Respostas</h3>
+        <div id="conteudo-resumo" class="texto-caixa"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const etapas = [
+      {
+        nomeCurto: "1. Monotonia",
+        titulo: "Crescimento e Decrescimento da Curva",
+        cenario: "Altera a, h e k e observa no gráfico em que intervalos a função f(x) = a(x - h)² + k é crescente ou decrescente.",
+        def: { a: -0.5, h: 2, k: 5 },
+        alvo: null,
+        destacarZerosAB: false,
+        perguntas: [
+          {
+            tipo: "opcao",
+            texto: "1. Quando a < 0, em que intervalos a função é crescente e decrescente?",
+            opcoes: [
+              "Crescente em ]-∞, h] e decrescente em [h, +∞[",
+              "Decrescente em ]-∞, h] e crescente em [h, +∞[",
+              "Crescente em ]-∞, k] e decrescente em [k, +∞["
+            ],
+            correta: 0
+          },
+          {
+            tipo: "opcao",
+            texto: "2. Se mudares h de 2 para -3 (mantendo a < 0), como ficam os intervalos de monotonia?",
+            opcoes: [
+              "Crescente em ]-∞, 2] e decrescente em [2, +∞[",
+              "Crescente em ]-∞, -3] e decrescente em [-3, +∞[",
+              "Decrescente em ]-∞, -3] e crescente em [-3, +∞["
+            ],
+            correta: 1
+          },
+          {
+            tipo: "texto",
+            texto: "3. O valor de k altera os intervalos onde a função cresce ou decresce? Justifica a partir do gráfico."
+          }
+        ],
+        dica: "Observa no gráfico que o ponto onde a curva deixa de subir e passa a descer (ou vice-versa) tem abcissa x = h. Experimenta variar apenas k e vê se x = h muda."
+      },
+      {
+        nomeCurto: "2. Extremos",
+        titulo: "Máximos e Mínimos da Função Quadrática",
+        cenario: "Explora o vértice V = (h, k) no gráfico para perceber quando existe máximo absoluto ou mínimo absoluto e qual é o seu valor.",
+        def: { a: -1, h: 1, k: 4 },
+        alvo: null,
+        destacarZerosAB: false,
+        perguntas: [
+          {
+            tipo: "texto",
+            texto: "1. Em que condições o vértice V(h, k) corresponde a um máximo absoluto? Qual é o valor desse máximo e onde é atingido?"
+          },
+          {
+            tipo: "opcao",
+            texto: "2. Quando existe mínimo absoluto em vez de máximo absoluto?",
+            opcoes: [
+              "Quando a > 0 (o mínimo absoluto é k, atingido em x = h)",
+              "Quando a < 0 (o mínimo absoluto é k, atingido em x = h)",
+              "Quando k > 0 (independentemente do sinal de a)"
+            ],
+            correta: 0
+          },
+          {
+            tipo: "opcao",
+            texto: "3. Qual é o contradomínio da função quando a < 0 e quando a > 0?",
+            opcoes: [
+              "Para a < 0: [k, +∞[  |  Para a > 0: ]-∞, k]",
+              "Para a < 0: ]-∞, h]  |  Para a > 0: [h, +∞[",
+              "Para a < 0: ]-∞, k]  |  Para a > 0: [k, +∞["
+            ],
+            correta: 2
+          }
+        ],
+        dica: "Testa um valor negativo e um valor positivo para a e observa se o ponto V(h, k) fica no topo da curva (máximo) ou no fundo (mínimo)."
+      },
+      {
+        nomeCurto: "3. Fórmula Resolvente",
+        titulo: "Fórmula Resolvente, Zeros e Parábola Original",
+        cenario: "No gráfico já está desenhada a tracejado a parábola original dada pela equação completa g(x) = -0,5x² + 3x - 2,5. Usa os seletores a, h e k para sobrepor a curva azul à parábola original e resolve as questões.",
+        def: { a: 1, h: -2, k: 1 },
+        alvo: {
+          a: -0.5,
+          h: 3,
+          k: 2,
+          texto: "Parábola original: g(x) = -0,5x² + 3x - 2,5"
+        },
+        destacarZerosAB: false,
+        perguntas: [
+          {
+            tipo: "opcao",
+            texto: "1. Na fórmula resolvente, o binómio discriminante Δ = b² - 4ac indica quantos zeros reais a função tem. O que acontece consoante o sinal de Δ?",
+            opcoes: [
+              "Δ > 0: 2 zeros distintos; Δ = 0: 1 zero duplo; Δ < 0: não tem zeros reais",
+              "Δ > 0: não tem zeros reais; Δ = 0: 2 zeros; Δ < 0: 1 zero",
+              "Δ > 0: 1 zero; Δ = 0: não tem zeros; Δ < 0: 2 zeros distintos"
+            ],
+            correta: 0
+          },
+          {
+            tipo: "opcao",
+            texto: "2. Através da resolução da equação através do uso da fórmula resolvente, quais são os zeros de g(x) = -0,5x² + 3x - 2,5?",
+            opcoes: [
+              "x = -1 e x = -5",
+              "x = 1 e x = 5",
+              "x = 2 e x = 3"
+            ],
+            correta: 1
+          },
+          {
+            tipo: "opcao",
+            texto: "3. Que valores de a, h e k sobrepõem a curva f(x) = a(x - h)² + k à parábola original g(x) = -0,5x² + 3x - 2,5?",
+            opcoes: [
+              "a = -0,5, h = 3 e k = 2",
+              "a = -0,5, h = -3 e k = -2,5",
+              "a = 0,5, h = 3 e k = 2"
+            ],
+            correta: 0
+          }
+        ],
+        dica: "Substitui a = -0,5, b = 3 e c = -2,5 em Δ = b² - 4ac e depois na fórmula resolvente. No gráfico, o vértice da parábola tracejada está a meio caminho entre os dois zeros."
+      },
+      {
+        nomeCurto: "4. Desafio: Casa do Pai Natal",
+        titulo: "Desafio Final I — Encontrar a Casa pela Equação Completa",
+        cenario: "O perfil da colina onde está a Casa do Pai Natal segue a equação completa f(x) = -0,5x² + 4x + 1. Descobre onde está a casa (vértice máximo), sobrepõe a curva no gráfico e formula uma conjetura.",
+        def: { a: -1, h: 0, k: 2 },
+        alvo: {
+          a: -0.5,
+          h: 4,
+          k: 9,
+          texto: "Colina da Casa do Pai Natal: f(x) = -0,5x² + 4x + 1"
+        },
+        destacarZerosAB: false,
+        perguntas: [
+          {
+            tipo: "opcao",
+            texto: "1. A partir da equação completa f(x) = -0,5x² + 4x + 1, quais são as coordenadas (h, k) da Casa do Pai Natal?",
+            opcoes: [
+              "(4, 9)",
+              "(-4, 9)",
+              "(4, 1)"
+            ],
+            correta: 0
+          },
+          {
+            tipo: "opcao",
+            texto: "2. Qual é a expressão da colina na forma canónica f(x) = a(x - h)² + k?",
+            opcoes: [
+              "f(x) = -0,5(x + 4)² + 9",
+              "f(x) = -0,5(x - 4)² + 9",
+              "f(x) = 0,5(x - 4)² + 1"
+            ],
+            correta: 1
+          },
+          {
+            tipo: "opcao",
+            texto: "3. Qual é o extremo absoluto e a monotonia da colina da Casa do Pai Natal?",
+            opcoes: [
+              "Mínimo absoluto 9 em x = 4; decrescente em ]-∞, 4] e crescente em [4, +∞[",
+              "Máximo absoluto 4 em x = 9; crescente em ]-∞, 9] e decrescente em [9, +∞[",
+              "Máximo absoluto 9 em x = 4; crescente em ]-∞, 4] e decrescente em [4, +∞["
+            ],
+            correta: 2
+          },
+          {
+            tipo: "texto",
+            texto: "4. Constrói uma conjetura sobre a relação entre os extremos e a monotonia de uma função quadrática (explicando como o sinal de a e a abcissa h determinam simultaneamente o tipo de extremo e a mudança de monotonia)."
+          }
+        ],
+        dica: "Usa h = -b/(2a) e k = f(h) para encontrar as coordenadas do vértice e ajusta a, h e k nos seletores até coincidir com a curva tracejada."
+      },
+      {
+        nomeCurto: "5. Desafio: Largura da Cidade",
+        titulo: "Desafio Final II — Distância Entre os Zeros A e B (Largura da Cidade)",
+        cenario: "A colina nevada da cidade tem perfil dado por f(x) = -0,5x² + 3x + 3,5 (com x e f(x) em metros). Os pontos A e B assinalados no gráfico correspondem aos dois zeros onde a colina toca o solo (os extremos da cidade).",
+        def: { a: -0.5, h: 3, k: 8 },
+        alvo: null,
+        destacarZerosAB: true,
+        perguntas: [
+          {
+            tipo: "texto",
+            texto: "1. Calcula os zeros A e B da equação -0,5x² + 3x + 3,5 = 0, determina a quantos metros está A de B e conclui qual é a largura total da cidade."
+          }
+        ],
+        dica: "Aplica a fórmula resolvente a -0,5x² + 3x + 3,5 = 0 para obter as abcissas de A e B no eixo Ox; a distância entre eles dá-se subtraindo a menor abcissa à maior."
+      }
+    ];
+
+    let indiceAtual = -1;
+    let params = { ...etapas[0].def };
+
+    const estadoRespostas = etapas.map(et =>
+      et.perguntas.map(p => (p.tipo === "opcao" ? null : ""))
+    );
+
+    function desafio4Concluido() {
+      const resp4 = estadoRespostas[3];
+      const p4 = etapas[3].perguntas;
+      const opcoesCertas =
+        resp4[0] === p4[0].correta &&
+        resp4[1] === p4[1].correta &&
+        resp4[2] === p4[2].correta;
+      const conjeturaEscrita = typeof resp4[3] === "string" && resp4[3].trim().length > 0;
+      return opcoesCertas && conjeturaEscrita;
+    }
+
+    function guardarTextosAtuais() {
+      if (indiceAtual < 0) return;
+      etapas[indiceAtual].perguntas.forEach((p, i) => {
+        if (p.tipo === "texto") {
+          const el = document.getElementById(`txt-p-${i}`);
+          if (el) estadoRespostas[indiceAtual][i] = el.value;
+        }
+      });
+    }
+
+    function construirBarraNavegacao() {
+      const barra = document.getElementById("barra-etapas");
+      barra.innerHTML = "";
+
+      const btnIntro = document.createElement("button");
+      btnIntro.type = "button";
+      btnIntro.className = "btn-etapa" + (indiceAtual === -1 ? " ativa" : "");
+      btnIntro.textContent = "Introdução";
+      btnIntro.onclick = () => irParaIndice(-1);
+      barra.appendChild(btnIntro);
+
+      const desbloqueado5 = desafio4Concluido();
+
+      etapas.forEach((et, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-etapa" + (indiceAtual === idx ? " ativa" : "");
+        const bloqueado = idx === 4 && !desbloqueado5;
+        btn.textContent = bloqueado ? `${et.nomeCurto} 🔒` : et.nomeCurto;
+        btn.disabled = bloqueado;
+        btn.onclick = () => {
+          if (!bloqueado) irParaIndice(idx);
+        };
+        barra.appendChild(btn);
+      });
+    }
+
+    function formatarEquacao(a, h, k) {
+      const hStr = h >= 0 ? `x - ${h}` : `x + ${Math.abs(h)}`;
+      const kStr = k >= 0 ? ` + ${k}` : ` - ${Math.abs(k)}`;
+      return `Curva azul: f(x) = ${a}(${hStr})²${kStr}`;
+    }
+
+    function desenharGrafico() {
+      const canvas = document.getElementById("grafico-canvas");
+      if (!canvas || indiceAtual < 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width || 620;
+      const height = rect.height || 430;
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+
+      const xMin = -8, xMax = 10;
+      const yMin = -6, yMax = 12;
+      const toPxX = (x) => ((x - xMin) / (xMax - xMin)) * width;
+      const toPxY = (y) => height - ((y - yMin) / (yMax - yMin)) * height;
+
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.lineWidth = 1;
+      for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x += 1) {
+        const px = toPxX(x);
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, height);
+        ctx.stroke();
+      }
+      for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y += 1) {
+        const py = toPxY(y);
+        ctx.beginPath();
+        ctx.moveTo(0, py);
+        ctx.lineTo(width, py);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#374151";
+      ctx.lineWidth = 1.8;
+      const ox = toPxX(0);
+      const oy = toPxY(0);
+      ctx.beginPath();
+      ctx.moveTo(0, oy);
+      ctx.lineTo(width, oy);
+      ctx.moveTo(ox, 0);
+      ctx.lineTo(ox, height);
+      ctx.stroke();
+
+      ctx.fillStyle = "#374151";
+      ctx.font = "11px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (let x = -6; x <= 8; x += 2) {
+        if (x !== 0) ctx.fillText(x, toPxX(x), Math.min(height - 16, Math.max(4, oy + 4)));
+      }
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let y = -4; y <= 10; y += 2) {
+        if (y !== 0) ctx.fillText(y, Math.min(width - 6, Math.max(20, ox - 6)), toPxY(y));
+      }
+
+      const etAtual = etapas[indiceAtual];
+
+      if (etAtual.alvo) {
+        ctx.save();
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        let startedAlvo = false;
+        for (let px = 0; px <= width; px += 2) {
+          const x = xMin + (px / width) * (xMax - xMin);
+          const y = etAtual.alvo.a * Math.pow(x - etAtual.alvo.h, 2) + etAtual.alvo.k;
+          const py = toPxY(y);
+          if (!startedAlvo) {
+            ctx.moveTo(px, py);
+            startedAlvo = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const { a, h, k } = params;
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      let started = false;
+      for (let px = 0; px <= width; px += 2) {
+        const x = xMin + (px / width) * (xMax - xMin);
+        const y = a * Math.pow(x - h, 2) + k;
+        const py = toPxY(y);
+        if (!started) {
+          ctx.moveTo(px, py);
+          started = true;
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
+      ctx.stroke();
+
+      const disc = -k / a;
+      if (disc >= 0) {
+        const raiz = Math.sqrt(disc);
+        const zeros = raiz === 0 ? [h] : [h - raiz, h + raiz];
+        zeros.forEach((z, idxZ) => {
+          const zx = toPxX(z);
+          ctx.fillStyle = "#16a34a";
+          ctx.beginPath();
+          ctx.arc(zx, oy, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (etAtual.destacarZerosAB && zeros.length === 2) {
+            ctx.fillStyle = "#111827";
+            ctx.font = "bold 13px Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "bottom";
+            ctx.fillText(idxZ === 0 ? "A" : "B", zx, oy - 8);
+          }
+        });
+      }
+
+      const vx = toPxX(h);
+      const vy = toPxY(k);
+      ctx.fillStyle = "#1d4ed8";
+      ctx.beginPath();
+      ctx.arc(vx, vy, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 12px Arial";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(`V(${h}, ${k})`, vx + 8, vy - 6);
+
+      ctx.restore();
+    }
+
+    function atualizarPainelAHK() {
+      const { a, h, k } = params;
+      document.getElementById("slider-a").value = a;
+      document.getElementById("num-a").value = a;
+      document.getElementById("slider-h").value = h;
+      document.getElementById("num-h").value = h;
+      document.getElementById("slider-k").value = k;
+      document.getElementById("num-k").value = k;
+
+      document.getElementById("equacao-atual").textContent = formatarEquacao(a, h, k);
+
+      const alvo = etapas[indiceAtual].alvo;
+      const boxAlvo = document.getElementById("equacao-alvo-box");
+      if (alvo) {
+        boxAlvo.classList.remove("oculto");
+        const coincidiu = a === alvo.a && h === alvo.h && k === alvo.k;
+        boxAlvo.textContent = coincidiu
+          ? `${alvo.texto} ✓ (Sobreposta!)`
+          : `${alvo.texto} (tracejado vermelho)`;
+      } else {
+        boxAlvo.classList.add("oculto");
+      }
+
+      requestAnimationFrame(desenharGrafico);
+    }
+
+    function sincronizarValor(chave, novoValor) {
+      let val = parseFloat(novoValor);
+      if (Number.isNaN(val)) return;
+      if (chave === "a" && val === 0) val = 0.25;
+      params[chave] = val;
+      atualizarPainelAHK();
+    }
+
+    function construirPerguntas() {
+      const box = document.getElementById("bloco-perguntas");
+      box.innerHTML = "";
+      const et = etapas[indiceAtual];
+      const respostasEtapa = estadoRespostas[indiceAtual];
+
+      et.perguntas.forEach((p, idxP) => {
+        const div = document.createElement("div");
+        div.className = "bloco-pergunta";
+
+        const lbl = document.createElement("span");
+        lbl.className = "pergunta-texto";
+        lbl.textContent = p.texto;
+        div.appendChild(lbl);
+
+        if (p.tipo === "opcao") {
+          const linhaOpcoes = document.createElement("div");
+          linhaOpcoes.className = "opcoes-lado";
+
+          const statusDiv = document.createElement("div");
+          statusDiv.className = "estado-opcao";
+
+          const escolhidaAtual = respostasEtapa[idxP];
+          if (escolhidaAtual !== null) {
+            const acertou = escolhidaAtual === p.correta;
+            statusDiv.textContent = acertou ? "✓ Certo!" : "✗ Tenta novamente.";
+            statusDiv.className = "estado-opcao " + (acertou ? "estado-certo" : "estado-errado");
+          }
+
+          p.opcoes.forEach((txtOpcao, idxOp) => {
+            const btnOp = document.createElement("button");
+            btnOp.type = "button";
+            btnOp.className = "btn-opcao";
+            btnOp.textContent = txtOpcao;
+
+            if (escolhidaAtual === idxOp) {
+              btnOp.classList.add(
+                idxOp === p.correta ? "selecionada-certa" : "selecionada-errada"
+              );
+            }
+
+            btnOp.onclick = () => {
+              estadoRespostas[indiceAtual][idxP] = idxOp;
+              construirPerguntas();
+              construirBarraNavegacao();
+              atualizarBotaoProxima();
+            };
+
+            linhaOpcoes.appendChild(btnOp);
+          });
+
+          div.appendChild(linhaOpcoes);
+          div.appendChild(statusDiv);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.id = `txt-p-${idxP}`;
+          ta.placeholder = "Escreve aqui a tua resposta...";
+          ta.value = respostasEtapa[idxP] || "";
+          ta.oninput = () => {
+            estadoRespostas[indiceAtual][idxP] = ta.value;
+            construirBarraNavegacao();
+            atualizarBotaoProxima();
+          };
+          div.appendChild(ta);
+        }
+
+        box.appendChild(div);
+      });
+    }
+
+    function atualizarBotaoProxima() {
+      const btnProx = document.getElementById("btn-proxima");
+      if (indiceAtual === 3) {
+        const pronta = desafio4Concluido();
+        btnProx.disabled = !pronta;
+        btnProx.textContent = pronta ? "Próxima (Desafio 5) →" : "Completa o Desafio 4 para avançar 🔒";
+      } else if (indiceAtual === etapas.length - 1) {
+        btnProx.disabled = false;
+        btnProx.textContent = "Ver Resumo Final →";
+      } else {
+        btnProx.disabled = false;
+        btnProx.textContent = "Próxima →";
+      }
+    }
+
+    function mostrarResumo() {
+      guardarTextosAtuais();
+      const painel = document.getElementById("painel-resumo");
+      painel.classList.remove("oculto");
+      const linhas = etapas.map((et, i) => {
+        const respEt = estadoRespostas[i];
+        const detalhes = et.perguntas.map((p, j) => {
+          if (p.tipo === "opcao") {
+            const esc = respEt[j];
+            const txtEsc = esc !== null ? p.opcoes[esc] : "(não selecionada)";
+            const estado = esc === p.correta ? "Certo" : "Por concluir";
+            return `${p.texto}\n   → ${txtEsc} [${estado}]`;
+          } else {
+            const txt = (respEt[j] || "").trim() || "(sem resposta escrita)";
+            return `${p.texto}\n   → ${txt}`;
+          }
+        }).join("\n");
+        return `[${et.nomeCurto}] ${et.titulo}\n${detalhes}\n------------------------------------------------------------`;
+      });
+      document.getElementById("conteudo-resumo").textContent = linhas.join("\n\n");
+      painel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function irParaIndice(novoIndice) {
+      try {
+        guardarTextosAtuais();
+      } catch (e) {}
+
+      indiceAtual = novoIndice;
+      if (indiceAtual >= 0) {
+        params = { ...etapas[indiceAtual].def };
+      }
+
+      const secIntro = document.getElementById("ecra-introducao");
+      const secJogo = document.getElementById("ecra-jogo");
+      const fb = document.getElementById("lbl-feedback");
+      if (fb) fb.classList.add("oculto");
+
+      construirBarraNavegacao();
+
+      if (indiceAtual === -1) {
+        secIntro.classList.remove("oculto");
+        secJogo.classList.add("oculto");
+        return;
+      }
+
+      secIntro.classList.add("oculto");
+      secJogo.classList.remove("oculto");
+
+      const et = etapas[indiceAtual];
+      document.getElementById("lbl-progresso").textContent = `Etapa ${indiceAtual + 1} de ${etapas.length}`;
+      document.getElementById("lbl-titulo").textContent = et.titulo;
+      document.getElementById("lbl-cenario").textContent = et.cenario;
+
+      construirPerguntas();
+      atualizarPainelAHK();
+
+      document.getElementById("btn-anterior").disabled = false;
+      atualizarBotaoProxima();
+    }
+
+    ["a", "h", "k"].forEach(chave => {
+      document.getElementById(`slider-${chave}`).oninput = (e) => {
+        sincronizarValor(chave, e.target.value);
+      };
+      document.getElementById(`num-${chave}`).onchange = (e) => {
+        sincronizarValor(chave, e.target.value);
+      };
+    });
+
+    window.addEventListener("resize", () => {
+      if (indiceAtual >= 0) requestAnimationFrame(desenharGrafico);
+    });
+
+    document.getElementById("btn-iniciar").onclick = () => irParaIndice(0);
+    document.getElementById("btn-anterior").onclick = () => irParaIndice(indiceAtual - 1);
+
+    document.getElementById("btn-dica").onclick = () => {
+      const fb = document.getElementById("lbl-feedback");
+      fb.textContent = `Dica: ${etapas[indiceAtual].dica}`;
+      fb.classList.remove("oculto");
+    };
+
+    document.getElementById("btn-proxima").onclick = () => {
+      guardarTextosAtuais();
+      if (indiceAtual === 3 && !desafio4Concluido()) return;
+
+      if (indiceAtual < etapas.length - 1) {
+        irParaIndice(indiceAtual + 1);
+      } else {
+        mostrarResumo();
+      }
+    };
+
+    irParaIndice(-1);
+  </script>
+</body>
+</html>
