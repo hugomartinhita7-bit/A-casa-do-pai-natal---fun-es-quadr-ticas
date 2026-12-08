@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rumo ao Topo da Cidade de Natal — Função Quadrática</title>
+  <title>Rumo ao Topo da Cidade — Função Quadrática</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -206,14 +206,17 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       background-color: #ffffff;
       color: #090103;
       border: 2px solid #ffffff;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 14px;
+      border-radius: 10px;
+      padding: 13px 24px !important;
+      min-height: 46px;
+      font-size: 15px;
       font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.25;
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
       transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
@@ -234,7 +237,8 @@
       color: #ffffff;
       border: 1.5px solid #7f1d1d;
       border-radius: 8px;
-      padding: 9px 14px;
+      padding: 10px 16px !important;
+      min-height: 40px;
       font-size: 13px;
       font-weight: 700;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
@@ -274,14 +278,6 @@
       background-color: #713f12;
       border-color: #fde047;
       color: #ffffff;
-    }
-
-    button:hover {
-      background-color: var(--cinza-hover);
-    }
-
-    button:active {
-      transform: translateY(1px);
     }
 
     .barra-progresso-etapa {
@@ -500,8 +496,8 @@
     .acoes {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
+      gap: 14px;
+      margin-top: 18px;
     }
 
     .feedback {
@@ -640,8 +636,8 @@
 
     <!-- ECRÃ DE INTRODUÇÃO -->
     <section id="ecra-introducao" class="painel">
-      <h1>RUMO AO TOPO DA CIDADE DE NATAL • FUNÇÃO QUADRÁTICA</h1>
-      <h2>Introdução </h2>
+      <h1>RUMO AO TOPO DA CIDADE • FUNÇÃO QUADRÁTICA</h1>
+      <h2>Introdução — História e Regras do Jogo</h2>
 
       <div class="imagem-capa">
         <img
