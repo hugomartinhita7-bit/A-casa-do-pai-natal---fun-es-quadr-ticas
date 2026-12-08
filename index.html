@@ -288,6 +288,29 @@
       white-space: pre-line;
     }
 
+    /* Janela do Modo Professor sem bloquear a navegação de fundo */
+    .modal-professor {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.82);
+      z-index: 999;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px;
+      overflow-y: auto;
+    }
+
+    .modal-professor-caixa {
+      width: 100%;
+      max-width: 920px;
+      background-color: var(--bordo-negro-painel);
+      border: 1px solid var(--borda-bordo);
+      border-radius: 8px;
+      padding: 22px;
+      margin-top: 12px;
+    }
+
     .prof-cabecalho {
       display: flex;
       justify-content: space-between;
@@ -331,7 +354,7 @@
     }
 
     .oculto {
-      display: none;
+      display: none !important;
     }
   </style>
 </head>
@@ -340,18 +363,6 @@
     <div class="topo-sistema">
       <button id="btn-modo-professor" class="btn-prof" type="button">Modo Professor</button>
     </div>
-
-    <!-- PAINEL MODO PROFESSOR -->
-    <section id="ecra-professor" class="painel oculto">
-      <div class="prof-cabecalho">
-        <div>
-          <h2 style="margin-bottom: 4px;">Modo Professor — Todas as Respostas</h2>
-          <p style="margin: 0; font-size: 14px;">Consulta em tempo real das respostas armazenadas em todas as etapas.</p>
-        </div>
-        <button id="btn-sair-professor" type="button">Sair do Modo Professor</button>
-      </div>
-      <div id="conteudo-professor"></div>
-    </section>
 
     <div id="barra-etapas" class="navegacao-etapas"></div>
 
@@ -442,6 +453,20 @@ REGRAS DO JOGO
         <div id="conteudo-resumo" class="texto-caixa"></div>
       </div>
     </section>
+  </div>
+
+  <!-- JANELA MODO PROFESSOR -->
+  <div id="modal-professor" class="modal-professor oculto">
+    <div class="modal-professor-caixa">
+      <div class="prof-cabecalho">
+        <div>
+          <h2 style="margin-bottom: 4px;">Modo Professor — Todas as Respostas</h2>
+          <p style="margin: 0; font-size: 14px;">Consulta das respostas armazenadas em todas as etapas.</p>
+        </div>
+        <button id="btn-fechar-professor" type="button">Fechar</button>
+      </div>
+      <div id="conteudo-professor"></div>
+    </div>
   </div>
 
   <script>
@@ -638,7 +663,6 @@ REGRAS DO JOGO
 
     let indiceAtual = -1;
     let params = { ...etapas[0].def };
-    let modoProfessorAtivo = false;
 
     function criarEstadoVazio() {
       return etapas.map(et =>
@@ -684,9 +708,6 @@ REGRAS DO JOGO
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(estadoRespostas));
       } catch (e) {}
-      if (modoProfessorAtivo) {
-        renderizarPainelProfessor();
-      }
     }
 
     function construirBarraNavegacao() {
@@ -854,7 +875,7 @@ REGRAS DO JOGO
       ctx.font = "bold 12px Arial";
       ctx.textAlign = "left";
       ctx.textBaseline = "bottom";
-      ctx.fillText(`V(${h},${k})`, vx + 8, vy - 6);
+      ctx.fillText(`V(${h}, ${k})`, vx + 8, vy - 6);
 
       ctx.restore();
     }
@@ -876,7 +897,8 @@ REGRAS DO JOGO
         boxAlvo.classList.remove("oculto");
         const coincidiu = a === alvo.a && h === alvo.h && k === alvo.k;
         boxAlvo.textContent = coincidiu
-          ? `${alvo.texto} ✓ (Sobreposta!)` : `${alvo.texto} (tracejado vermelho)`;
+          ? `${alvo.texto} ✓ (Sobreposta!)`
+          : `${alvo.texto} (tracejado vermelho)`;
       } else {
         boxAlvo.classList.add("oculto");
       }
@@ -953,4 +975,215 @@ REGRAS DO JOGO
           div.appendChild(linha);
         } else {
           const ta = document.createElement("textarea");
-          ta.id = `txt-p-${idxP}`; ta.placeholder = "Escreve aqui a tua resposta..."; ta.value = respostasEtapa[idxP] \vert{}\vert{} ""; ta.oninput = () => { estadoRespostas[indiceAtual][idxP] = ta.value; persistirNoArmazenamento(); }; div.appendChild(ta); }  box.appendChild(div); }); }  function renderizarPainelProfessor() { persistirNoArmazenamento(); const contentor = document.getElementById("conteudo-professor"); contentor.innerHTML = "";  etapas.forEach((et, idxEt) => { const caixa = document.createElement("div"); caixa.className = "prof-etapa";  const h4 = document.createElement("h3"); h4.style.marginBottom = "10px"; h4.textContent = `${et.nomeCur
+          ta.id = `txt-p-${idxP}`;
+          ta.placeholder = "Escreve aqui a tua resposta...";
+          ta.value = respostasEtapa[idxP] || "";
+          ta.oninput = () => {
+            estadoRespostas[indiceAtual][idxP] = ta.value;
+            persistirNoArmazenamento();
+          };
+          div.appendChild(ta);
+        }
+
+        box.appendChild(div);
+      });
+    }
+
+    function renderizarPainelProfessor() {
+      persistirNoArmazenamento();
+      const contentor = document.getElementById("conteudo-professor");
+      contentor.innerHTML = "";
+
+      etapas.forEach((et, idxEt) => {
+        const caixa = document.createElement("div");
+        caixa.className = "prof-etapa";
+
+        const h4 = document.createElement("h3");
+        h4.style.marginBottom = "10px";
+        h4.textContent = `${et.nomeCurto} — ${et.titulo}`;
+        caixa.appendChild(h4);
+
+        et.perguntas.forEach((p, idxP) => {
+          const item = document.createElement("div");
+          item.className = "prof-item";
+
+          const tituloP = document.createElement("div");
+          tituloP.style.fontWeight = "bold";
+          tituloP.textContent = p.texto;
+          item.appendChild(tituloP);
+
+          const respDiv = document.createElement("div");
+          respDiv.style.marginTop = "4px";
+
+          if (p.tipo === "opcao") {
+            const esc = estadoRespostas[idxEt][idxP];
+            const textoAluno = esc !== null && esc !== undefined ? p.opcoes[esc] : "(sem escolha)";
+            const certa = esc === p.correta;
+
+            const spanAluno = document.createElement("span");
+            spanAluno.textContent = `Aluno: ${textoAluno} `;
+
+            const spanEstado = document.createElement("span");
+            spanEstado.className = certa ? "tag-certo" : "tag-pendente";
+            spanEstado.textContent = certa ? "[Certo]" : "[Por concluir / Incorreto]";
+
+            const spanSol = document.createElement("div");
+            spanSol.className = "tag-ref";
+            spanSol.textContent = `Solução: ${p.opcoes[p.correta]}`;
+
+            respDiv.appendChild(spanAluno);
+            respDiv.appendChild(spanEstado);
+            respDiv.appendChild(spanSol);
+          } else {
+            const txtAluno = (estadoRespostas[idxEt][idxP] || "").trim() || "(sem resposta escrita)";
+            const spanAluno = document.createElement("div");
+            spanAluno.textContent = `Aluno: ${txtAluno}`;
+
+            const spanRef = document.createElement("div");
+            spanRef.className = "tag-ref";
+            spanRef.textContent = `Orientação: ${p.referencia}`;
+
+            respDiv.appendChild(spanAluno);
+            respDiv.appendChild(spanRef);
+          }
+
+          item.appendChild(respDiv);
+          caixa.appendChild(item);
+        });
+
+        contentor.appendChild(caixa);
+      });
+    }
+
+    function mostrarResumo() {
+      persistirNoArmazenamento();
+      const painel = document.getElementById("painel-resumo");
+      painel.classList.remove("oculto");
+      const linhas = etapas.map((et, i) => {
+        const respEt = estadoRespostas[i];
+        const detalhes = et.perguntas.map((p, j) => {
+          if (p.tipo === "opcao") {
+            const esc = respEt[j];
+            const txtEsc = esc !== null && esc !== undefined ? p.opcoes[esc] : "(não selecionada)";
+            const estado = esc === p.correta ? "Certo" : "Por concluir";
+            return `${p.texto}\n   → ${txtEsc} [${estado}]`;
+          } else {
+            const txt = (respEt[j] || "").trim() || "(sem resposta escrita)";
+            return `${p.texto}\n   → ${txt}`;
+          }
+        }).join("\n");
+        return `[${et.nomeCurto}] ${et.titulo}\n${detalhes}\n------------------------------------------------------------`;
+      });
+      document.getElementById("conteudo-resumo").textContent = linhas.join("\n\n");
+      painel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function irParaIndice(novoIndice) {
+      persistirNoArmazenamento();
+
+      indiceAtual = novoIndice;
+      if (indiceAtual >= 0) {
+        params = { ...etapas[indiceAtual].def };
+      }
+
+      const secIntro = document.getElementById("ecra-introducao");
+      const secJogo = document.getElementById("ecra-jogo");
+      const fb = document.getElementById("lbl-feedback");
+      if (fb) fb.classList.add("oculto");
+
+      construirBarraNavegacao();
+
+      if (indiceAtual === -1) {
+        secIntro.classList.remove("oculto");
+        secJogo.classList.add("oculto");
+        return;
+      }
+
+      secIntro.classList.add("oculto");
+      secJogo.classList.remove("oculto");
+
+      const et = etapas[indiceAtual];
+      document.getElementById("lbl-progresso").textContent = `Etapa ${indiceAtual + 1} de ${etapas.length}`;
+      document.getElementById("lbl-titulo").textContent = et.titulo;
+      document.getElementById("lbl-cenario").textContent = et.cenario;
+      document.getElementById("btn-proxima").textContent =
+        indiceAtual === etapas.length - 1 ? "Ver Resumo Final →" : "Próxima →";
+
+      construirPerguntas();
+      atualizarPainelAHK();
+    }
+
+    document.getElementById("btn-modo-professor").onclick = () => {
+      const senha = window.prompt("Palavra-passe do Modo Professor:");
+      if (senha === null) return;
+      if (senha.trim() === PASSE_PROFESSOR) {
+        renderizarPainelProfessor();
+        document.getElementById("modal-professor").classList.remove("oculto");
+      } else {
+        window.alert("Palavra-passe incorreta.");
+      }
+    };
+
+    document.getElementById("btn-fechar-professor").onclick = () => {
+      document.getElementById("modal-professor").classList.add("oculto");
+    };
+
+    document.getElementById("modal-professor").onclick = (e) => {
+      if (e.target.id === "modal-professor") {
+        document.getElementById("modal-professor").classList.add("oculto");
+      }
+    };
+
+    ["a", "h", "k"].forEach(chave => {
+      document.getElementById(`slider-${chave}`).oninput = (e) => {
+        sincronizarValor(chave, e.target.value);
+      };
+      document.getElementById(`num-${chave}`).onchange = (e) => {
+        sincronizarValor(chave, e.target.value);
+      };
+    });
+
+    window.addEventListener("resize", () => {
+      if (indiceAtual >= 0) requestAnimationFrame(desenharGrafico);
+    });
+
+    document.getElementById("btn-iniciar").onclick = () => irParaIndice(0);
+    document.getElementById("btn-anterior").onclick = () => irParaIndice(indiceAtual - 1);
+
+    document.getElementById("btn-dica").onclick = () => {
+      const fb = document.getElementById("lbl-feedback");
+      fb.textContent = `Dica: ${etapas[indiceAtual].dica}`;
+      fb.classList.remove("oculto");
+    };
+
+    document.getElementById("btn-guardar").onclick = () => {
+      persistirNoArmazenamento();
+      const fb = document.getElementById("lbl-feedback");
+      fb.textContent = "Respostas guardadas neste navegador.";
+      fb.classList.remove("oculto");
+    };
+
+    document.getElementById("btn-limpar").onclick = () => {
+      estadoRespostas = criarEstadoVazio();
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      construirPerguntas();
+      const fb = document.getElementById("lbl-feedback");
+      fb.textContent = "Respostas limpas.";
+      fb.classList.remove("oculto");
+    };
+
+    document.getElementById("btn-proxima").onclick = () => {
+      persistirNoArmazenamento();
+      if (indiceAtual < etapas.length - 1) {
+        irParaIndice(indiceAtual + 1);
+      } else {
+        mostrarResumo();
+      }
+    };
+
+    irParaIndice(-1);
+  </script>
+</body>
+</html>
