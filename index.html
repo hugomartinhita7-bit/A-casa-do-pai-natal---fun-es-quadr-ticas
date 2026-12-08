@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rumo ao Topo da Cidade — Função Quadrática</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
     :root {
       --bordo-negro-fundo: #090103;
       --bordo-negro-painel: #120306;
@@ -18,7 +21,7 @@
 
     * {
       box-sizing: border-box;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
     }
 
     body {
@@ -26,19 +29,145 @@
       padding: 20px;
       background-color: var(--bordo-negro-fundo);
       color: var(--branco);
+      overflow-x: hidden;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+    }
+
+    /* Camada de neve suave sem bloquear cliques */
+    #canvas-neve {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Faixa de luzes de Natal no topo */
+    .faixa-luzes {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 14px 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .lampada-natal {
+      width: 9px;
+      height: 13px;
+      border-radius: 999px;
+      animation: piscarLuz 2.2s ease-in-out infinite alternate;
+    }
+
+    .lampada-natal:nth-child(4n + 1) {
+      background-color: #fde047;
+      box-shadow: 0 0 8px rgba(253, 224, 71, 0.75);
+      animation-delay: 0s;
+    }
+
+    .lampada-natal:nth-child(4n + 2) {
+      background-color: #fb7185;
+      box-shadow: 0 0 8px rgba(251, 113, 133, 0.75);
+      animation-delay: 0.4s;
+    }
+
+    .lampada-natal:nth-child(4n + 3) {
+      background-color: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.75);
+      animation-delay: 0.8s;
+    }
+
+    .lampada-natal:nth-child(4n) {
+      background-color: #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+      animation-delay: 1.2s;
+    }
+
+    @keyframes piscarLuz {
+      0% { opacity: 0.35; transform: translateY(0); }
+      100% { opacity: 1; transform: translateY(1px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lampada-natal {
+        animation: none;
+        opacity: 0.9;
+      }
     }
 
     .container {
+      position: relative;
+      z-index: 10;
       max-width: 1180px;
       margin: 0 auto;
+    }
+
+    .topo-controlos {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .navegacao-etapas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1 1 auto;
+    }
+
+    .btn-etapa.ativa {
+      outline: 3px solid var(--branco);
+      outline-offset: 2px;
+    }
+
+    .btn-professor {
+      background-color: #26070d;
+      color: #f9a8d4;
+      border: 1px solid #6b1426;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-professor:hover {
+      background-color: #380b14;
+      color: var(--branco);
+    }
+
+    .btn-professor.ativo {
+      background-color: #14532d;
+      border-color: #22c55e;
+      color: #bbf7d0;
     }
 
     .painel {
       background-color: var(--bordo-negro-painel);
       border: 1px solid var(--borda-bordo);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 22px;
       margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .painel {
+        padding: 15px;
+      }
     }
 
     h1, h2, h3, p {
@@ -52,18 +181,22 @@
     }
 
     .imagem-capa img {
+      display: inline-block;
       max-width: 100%;
-      max-height: 320px;
-      border-radius: 6px;
+      width: auto;
+      height: auto;
+      max-height: 360px;
+      border-radius: 8px;
       border: 1px solid var(--borda-bordo);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
 
     .texto-caixa {
       background-color: var(--bordo-negro-campo);
       border: 1px solid var(--borda-bordo);
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 16px;
-      line-height: 1.55;
+      line-height: 1.6;
       white-space: pre-line;
       margin-bottom: 18px;
       color: var(--branco);
@@ -78,156 +211,53 @@
       font-size: 14px;
       font-weight: bold;
       cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
     }
 
     button:hover {
       background-color: var(--cinza-hover);
     }
 
-    .navegacao-etapas {
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .barra-progresso-etapa {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .topo-controlos {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-
-    .topo-controlos .navegacao-etapas {
-      margin-bottom: 0;
-      flex: 1 1 680px;
-    }
-
-    .btn-professor {
-      background-color: var(--bordo-negro-campo);
-      color: #fecdd3;
-      border: 1px solid var(--borda-bordo);
-      border-radius: 6px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .btn-professor:hover {
-      background-color: #2a070e;
-      color: var(--branco);
-    }
-
-    .modal-professor-fundo {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(5, 1, 2, 0.84);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 50;
-    }
-
-    .modal-professor-fundo.oculto {
-      display: none;
-    }
-
-    .modal-professor-caixa {
-      background-color: var(--bordo-negro-painel);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 10px;
-      width: 100%;
-      max-width: 920px;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 22px;
-    }
-
-    .modal-professor-topo {
-      display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--borda-bordo);
-      flex-wrap: wrap;
-    }
-
-    .campo-passe-linha {
-      display: flex;
       gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-      margin-top: 10px;
-    }
-
-    .input-passe {
-      background-color: var(--bordo-negro-campo);
-      color: var(--branco);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 6px;
-      padding: 10px 12px;
-      font-size: 14px;
-      min-width: 220px;
-    }
-
-    .btn-secundario {
-      background-color: var(--bordo-negro-campo);
-      color: var(--branco);
-      border: 1px solid var(--borda-bordo);
-    }
-
-    .btn-secundario:hover {
-      background-color: #2c070f;
-      color: var(--branco);
-    }
-
-    .prof-etapa-bloco {
       background-color: var(--bordo-negro-campo);
       border: 1px solid var(--borda-bordo);
       border-radius: 8px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
     }
 
-    .prof-item {
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 10px;
-      margin-top: 10px;
-      font-size: 13.5px;
-      line-height: 1.5;
-    }
-
-    .prof-badge-ok {
-      color: #86efac;
+    .estado-conclusao-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
       font-weight: bold;
+      font-size: 12px;
     }
 
-    .prof-badge-pend {
+    .badge-pendente {
+      background-color: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.5);
       color: #fca5a5;
-      font-weight: bold;
     }
 
-    .prof-solucao {
-      color: #fde68a;
-      margin-top: 4px;
-    }
-
-    .btn-etapa.ativa {
-      outline: 3px solid var(--branco);
-      outline-offset: 2px;
+    .badge-concluido {
+      background-color: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      color: #86efac;
     }
 
     .grelha-lado {
       display: grid;
-      grid-template-columns: 0.85fr 1.25fr;
+      grid-template-columns: 0.88fr 1.22fr;
       gap: 22px;
       align-items: center;
       margin-bottom: 20px;
@@ -242,7 +272,7 @@
     .seletor-bloco {
       background-color: var(--bordo-negro-campo);
       border: 1px solid var(--borda-bordo);
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 12px 14px;
       margin-bottom: 12px;
     }
@@ -256,12 +286,12 @@
     }
 
     .input-num {
-      width: 74px;
+      width: 78px;
       background-color: var(--bordo-negro-painel);
       color: var(--branco);
       border: 1px solid var(--borda-bordo);
-      border-radius: 4px;
-      padding: 4px 6px;
+      border-radius: 6px;
+      padding: 5px 6px;
       font-weight: bold;
       text-align: center;
     }
@@ -275,7 +305,7 @@
     .equacao-caixa {
       background-color: var(--bordo-negro-campo);
       border: 1px solid var(--borda-bordo);
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 12px;
       font-family: Consolas, monospace;
       font-size: 14px;
@@ -287,7 +317,7 @@
     .alvo-caixa {
       background-color: var(--bordo-negro-campo);
       border: 1px dashed #ef4444;
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 10px 12px;
       font-family: Consolas, monospace;
       font-size: 13px;
@@ -299,7 +329,7 @@
     .certo-caixa {
       background-color: var(--bordo-negro-campo);
       border: 1px solid var(--verde-certo);
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 10px 12px;
       font-size: 14px;
       font-weight: bold;
@@ -307,68 +337,9 @@
       color: #86efac;
     }
 
-    .resumo-intro {
-      color: #fecdd3;
-      line-height: 1.55;
-      margin-bottom: 16px;
-    }
-
-    .resumo-grelha {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 14px;
-    }
-
-    .cartao-materia {
-      background-color: var(--bordo-negro-campo);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 8px;
-      padding: 15px 16px;
-      line-height: 1.55;
-    }
-
-    .cartao-materia-topo {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--borda-bordo);
-    }
-
-    .cartao-materia-etapa {
-      font-size: 12px;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #fda4af;
-    }
-
-    .cartao-materia-titulo {
-      font-size: 15px;
-      font-weight: bold;
-      margin-bottom: 8px;
-      color: var(--branco);
-    }
-
-    .lista-retencao {
-      margin: 0;
-      padding-left: 18px;
-      color: #f8fafc;
-    }
-
-    .lista-retencao li {
-      margin-bottom: 6px;
-    }
-
-    .lista-retencao li:last-child {
-      margin-bottom: 0;
-    }
-
     .grafico-painel {
       background-color: #ffffff;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 10px;
       border: 1px solid var(--borda-bordo);
     }
@@ -380,10 +351,16 @@
       border-radius: 6px;
     }
 
+    @media (max-width: 640px) {
+      #grafico-canvas {
+        height: 330px;
+      }
+    }
+
     .bloco-pergunta {
       background-color: var(--bordo-negro-campo);
       border: 1px solid var(--borda-bordo);
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 14px 16px;
       margin-bottom: 14px;
     }
@@ -391,7 +368,7 @@
     .pergunta-texto {
       display: block;
       font-weight: bold;
-      line-height: 1.45;
+      line-height: 1.5;
       margin-bottom: 10px;
     }
 
@@ -436,6 +413,7 @@
       color: #ffffff;
       font-size: 17px;
       font-weight: bold;
+      box-shadow: 0 0 0 1px #4ade80;
     }
 
     .aviso-tentar {
@@ -446,7 +424,7 @@
 
     textarea {
       width: 100%;
-      min-height: 76px;
+      min-height: 78px;
       background-color: var(--bordo-negro-painel);
       color: var(--branco);
       border: 1px solid var(--borda-bordo);
@@ -468,57 +446,178 @@
       margin-top: 14px;
       background-color: var(--bordo-negro-campo);
       border-left: 4px solid var(--branco);
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 12px 14px;
       line-height: 1.5;
       white-space: pre-line;
     }
 
+    .grelha-resumo {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .cartao-materia {
+      background-color: var(--bordo-negro-campo);
+      border: 1px solid var(--borda-bordo);
+      border-radius: 8px;
+      padding: 14px 16px;
+      line-height: 1.55;
+    }
+
+    .cartao-materia h4 {
+      margin: 0 0 8px 0;
+      font-size: 15px;
+      color: #fde68a;
+    }
+
+    .cartao-materia ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .cartao-materia li {
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    /* Modal do Modo Professor */
+    .modal-professor-fundo {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-professor-caixa {
+      width: 100%;
+      max-width: 780px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background-color: var(--bordo-negro-painel);
+      border: 1px solid #7f1d1d;
+      border-radius: 10px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .btn-fechar-modal {
+      background-color: #2a080e;
+      color: var(--branco);
+      border: 1px solid var(--borda-bordo);
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .btn-fechar-modal:hover {
+      background-color: #3d0c15;
+    }
+
+    .input-passe {
+      width: 100%;
+      max-width: 320px;
+      background-color: var(--bordo-negro-campo);
+      color: var(--branco);
+      border: 1px solid var(--borda-bordo);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .prof-secao {
+      background-color: var(--bordo-negro-campo);
+      border: 1px solid var(--borda-bordo);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .prof-etapa-bloco {
+      background-color: var(--bordo-negro-painel);
+      border: 1px solid var(--borda-bordo);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .erro-passe {
+      color: #fca5a5;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
     .oculto {
-      display: none;
+      display: none !important;
     }
   </style>
 </head>
 <body>
+  <canvas id="canvas-neve" aria-hidden="true"></canvas>
+
   <div class="container">
     <div class="topo-controlos">
       <div id="barra-etapas" class="navegacao-etapas"></div>
-      <button id="btn-modo-professor" class="btn-professor" type="button" aria-haspopup="dialog" aria-controls="modal-professor">
-        Modo Professor
-      </button>
+      <button id="btn-modo-professor" class="btn-professor" type="button">Modo Professor</button>
     </div>
 
+    <!-- ECRÃ DE INTRODUÇÃO -->
     <section id="ecra-introducao" class="painel">
       <h1>RUMO AO TOPO DA CIDADE • FUNÇÃO QUADRÁTICA</h1>
       <h2>Introdução — História e Regras do Jogo</h2>
 
       <div class="imagem-capa">
-        <img src="pai.jpg" alt="Casa do Pai Natal no topo da colina" />
+        <img
+          src="pai.jpg"
+          alt="Casa do Pai Natal no topo da colina nevada"
+          onerror="this.onerror=null; this.src='https://placehold.co/840x320/1b0509/ffffff?text=pai.jpg+(coloca+o+ficheiro+pai.jpg+na+mesma+pasta)';"
+        />
       </div>
 
       <div class="texto-caixa">HISTÓRIA: À PROCURA DA CASA DO PAI NATAL
 Na véspera de Natal, a colina nevada da cidade está coberta por um manto branco e o perfil do terreno segue uma curva parabólica dada por:
 f(x) = <i>a</i>(x - <i>h</i>)² + <i>k</i>  ou  f(x) = <i>a</i>x² + bx + c, com <i>a</i> ≠ 0.
 
-A lenda local diz que a Casa do Pai Natal fica exatamente no ponto mais alto da cidade — o vértice máximo da curva — e que os limites da cidade correspondem aos zeros onde a colina toca o solo. Ao longo das etapas, vais explorar a monotonia, os extremos, a fórmula resolvente e a relação entre a equação completa e a forma canónica até localizares a casa e medires a largura da cidade.
+As luzes festivas estão desligadas e o mapa do trenó precisa de ser calibrado. A lenda local diz que a Casa do Pai Natal fica exatamente no ponto mais alto da cidade — o vértice máximo da curva — e que os limites da cidade correspondem aos zeros onde a colina toca o solo. Ao longo das etapas, vais explorar a monotonia, os extremos, a fórmula resolvente e a relação entre a equação completa e a forma canónica até localizares a casa e medires a largura da cidade.
 
 REGRAS DO JOGO
 1. O jogo tem 5 etapas: 3 de exploração (monotonia, extremos e fórmula resolvente) e 2 de desafio final.
 2. Em qualquer etapa, altera <i>a</i>, <i>h</i> e <i>k</i> nos seletores ao lado e observa a curva no gráfico.
 3. Nas perguntas de opções, escolhe na caixa de seleção; nas perguntas de escrita, regista o teu raciocínio ou conjetura.
-4. Podes navegar livremente entre a Introdução e qualquer etapa.
-5. Usa "Dica" sempre que precisares de orientação e consulta o resumo final no último desafio.</div>
+4. Podes navegar livremente entre a Introdução e qualquer etapa, mas o resumo final só abre quando o trabalho estiver concluído.
+5. Usa "Dica" sempre que precisares de orientação.</div>
 
       <div style="text-align: right;">
         <button id="btn-iniciar" type="button">Iniciar Jogo →</button>
       </div>
     </section>
 
+    <!-- ECRÃS DAS ETAPAS -->
     <section id="ecra-jogo" class="oculto">
       <div class="painel">
         <h2 id="lbl-progresso" style="margin-bottom: 6px;"></h2>
         <h3 id="lbl-titulo" style="margin-bottom: 8px;"></h3>
-        <p id="lbl-cenario" style="line-height: 1.5; margin-bottom: 16px;"></p>
+        <p id="lbl-cenario" style="line-height: 1.5; margin-bottom: 14px;"></p>
+
+        <div class="barra-progresso-etapa">
+          <span id="lbl-progresso-global">Progresso total: 0/5 etapas concluídas</span>
+          <span id="badge-etapa-estado" class="estado-conclusao-badge badge-pendente">Etapa por concluir</span>
+        </div>
 
         <div class="grelha-lado">
           <div>
@@ -567,47 +666,72 @@ REGRAS DO JOGO
         <div id="lbl-feedback" class="feedback oculto"></div>
       </div>
 
+      <!-- RESUMO FINAL (APENAS ETAPAS 1 A 4, DESBLOQUEADO APÓS CONCLUIR O TRABALHO) -->
       <div id="painel-resumo" class="painel oculto">
-        <h2>Síntese Final — Matéria Essencial a Reter</h2>
-        <p class="resumo-intro">
-          Revê os conceitos-chave das etapas para consolidares o estudo da função quadrática
-          <i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> - <i>h</i>)² + <i>k</i> e da sua relação com a equação completa
-          <i>f</i>(<i>x</i>) = <i>ax</i>² + <i>bx</i> + <i>c</i>.
+        <h3>Matéria Essencial a Reter (Etapas 1 a 4)</h3>
+        <p style="line-height: 1.5; margin-bottom: 16px;">
+          Síntese dos conceitos fundamentais estudados ao longo do jogo para consolidares a função quadrática:
         </p>
-        <div id="conteudo-resumo" class="resumo-grelha"></div>
+
+        <div class="grelha-resumo">
+          <div class="cartao-materia">
+            <h4>Etapa 1 — Monotonia</h4>
+            <ul>
+              <li>A mudança de monotonia ocorre sempre na abcissa do vértice, <i>x</i> = <i>h</i>.</li>
+              <li>Se <i>a</i> &lt; 0: crescente em ]-∞, <i>h</i>] e decrescente em [<i>h</i>, +∞[.</li>
+              <li>Se <i>a</i> &gt; 0: decrescente em ]-∞, <i>h</i>] e crescente em [<i>h</i>, +∞[.</li>
+              <li>Alterar <i>k</i> desloca a curva na vertical, mas não altera os intervalos de monotonia.</li>
+            </ul>
+          </div>
+
+          <div class="cartao-materia">
+            <h4>Etapa 2 — Extremos e Contradomínio</h4>
+            <ul>
+              <li>O vértice é V(<i>h</i>, <i>k</i>).</li>
+              <li>Se <i>a</i> &lt; 0: existe máximo absoluto igual a <i>k</i>, atingido em <i>x</i> = <i>h</i>, e D'<sub><i>f</i></sub> = ]-∞, <i>k</i>].</li>
+              <li>Se <i>a</i> &gt; 0: existe mínimo absoluto igual a <i>k</i>, atingido em <i>x</i> = <i>h</i>, e D'<sub><i>f</i></sub> = [<i>k</i>, +∞[.</li>
+            </ul>
+          </div>
+
+          <div class="cartao-materia">
+            <h4>Etapa 3 — Fórmula Resolvente e Parábola</h4>
+            <ul>
+              <li>Na equação <i>a</i>x² + bx + c = 0, o binómio discriminante Δ = b² - 4<i>a</i>c determina o número de zeros reais (Δ &gt; 0: dois zeros distintos; Δ = 0: um zero duplo; Δ &lt; 0: nenhum zero real).</li>
+              <li>A fórmula resolvente <i>x</i> = (-b ± √Δ) / (2<i>a</i>) permite calcular os zeros da função.</li>
+              <li>A mesma parábola pode ser escrita na forma completa ou na forma canónica <i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> - <i>h</i>)² + <i>k</i>.</li>
+            </ul>
+          </div>
+
+          <div class="cartao-materia">
+            <h4>Etapa 4 — Equação Completa e Forma Canónica</h4>
+            <ul>
+              <li>A partir de <i>a</i>x² + bx + c, obtém-se <i>h</i> = -b / (2<i>a</i>) e <i>k</i> = <i>f</i>(<i>h</i>).</li>
+              <li>A forma canónica <i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> - <i>h</i>)² + <i>k</i> evidencia diretamente o vértice V(<i>h</i>, <i>k</i>) e a abertura dada por <i>a</i>.</li>
+              <li>O sinal de <i>a</i> e o valor de <i>h</i> determinam em conjunto o tipo de extremo e os intervalos de crescimento e decrescimento.</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
   </div>
 
+  <!-- MODAL DO MODO PROFESSOR -->
   <div id="modal-professor" class="modal-professor-fundo oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-professor">
     <div class="modal-professor-caixa">
-      <div class="modal-professor-topo">
-        <div>
-          <h2 id="titulo-modal-professor" style="margin-bottom: 4px;">Modo Professor</h2>
-          <p id="subtitulo-modal-professor" style="margin: 0; font-size: 13px; color: #fecdd3;">
-            Acesso restrito a docentes mediante palavra-passe.
-          </p>
-        </div>
-        <div class="acoes" style="margin-top: 0;">
-          <button id="btn-desbloquear-resumo-prof" class="btn-secundario oculto" type="button">
-            Desbloquear e Abrir Resumo Final
-          </button>
-          <button id="btn-sair-professor" class="btn-secundario oculto" type="button">
-            Sair do Modo Professor
-          </button>
-          <button id="btn-fechar-modal-prof" type="button">Fechar</button>
-        </div>
+      <div class="modal-topo">
+        <h3 id="titulo-modal-professor" style="margin: 0;">Modo Professor</h3>
+        <button id="btn-fechar-professor" class="btn-fechar-modal" type="button">Fechar</button>
       </div>
 
       <div id="prof-ecra-login">
-        <p style="line-height: 1.5; margin-bottom: 8px;">
-          Introduz a palavra-passe para consultar o progresso em direto do aluno, as respostas registadas e as soluções de referência das 5 etapas:
+        <p style="line-height: 1.5; margin-bottom: 12px;">
+          Introduz a palavra-passe de professor para consultar o progresso do aluno, respostas, soluções de referência e desbloquear o resumo.
         </p>
-        <div class="campo-passe-linha">
-          <input id="input-passe-professor" class="input-passe" type="password" placeholder="Palavra-passe..." autocomplete="off" />
-          <button id="btn-confirmar-passe-prof" type="button">Entrar</button>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+          <input id="input-passe-professor" class="input-passe" type="password" placeholder="Palavra-passe" autocomplete="off" />
+          <button id="btn-entrar-professor" type="button">Entrar</button>
         </div>
-        <div id="prof-erro-passe" class="aviso-tentar oculto" style="margin-top: 10px;"></div>
+        <div id="erro-passe-professor" class="erro-passe oculto">Palavra-passe incorreta. Tenta novamente.</div>
       </div>
 
       <div id="prof-ecra-painel" class="oculto"></div>
@@ -615,79 +739,20 @@ REGRAS DO JOGO
   </div>
 
   <script>
+    const PALAVRA_PASSE_PROFESSOR = "quadratic";
+    let professorAutenticado = false;
+    let resumoDesbloqueadoPeloProfessor = false;
+
     function aplicarItalicoCoeficientes(texto) {
-      return texto.replace(/(^|[^A-Za-zÀ-ÿ_<>])([ahk])(?=$|[^A-Za-zÀ-ÿ_<>])/g, "$1<i>$2</i>");
+      return texto.replace(/(^|[^A-Za-zÀ-ÿ_])([ahk])(?=$|[^A-Za-zÀ-ÿ_])/g, "$1<i>$2</i>");
     }
 
-    function desenharCasaComPaiNatalNoVertice(ctx, vx, vy) {
-      ctx.save();
-      ctx.translate(vx, vy);
-
-      ctx.fillStyle = "rgba(15, 23, 42, 0.18)";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 22, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#b91c1c";
-      ctx.strokeStyle = "#450a0a";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.rect(-17, -23, 34, 23);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#f8fafc";
-      ctx.beginPath();
-      ctx.moveTo(-22, -22);
-      ctx.lineTo(0, -37);
-      ctx.lineTo(22, -22);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#fde047";
-      ctx.fillRect(-12, -16, 8, 8);
-      ctx.strokeRect(-12, -16, 8, 8);
-
-      ctx.fillStyle = "#78350f";
-      ctx.fillRect(3, -15, 8, 15);
-      ctx.strokeRect(3, -15, 8, 15);
-
-      ctx.save();
-      ctx.translate(0, -37);
-
-      ctx.fillStyle = "#dc2626";
-      ctx.beginPath();
-      ctx.arc(0, -5, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#111827";
-      ctx.fillRect(-4.5, -5, 9, 2);
-
-      ctx.fillStyle = "#fed7aa";
-      ctx.beginPath();
-      ctx.arc(0, -12, 4.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(0, -10.2, 3.8, 0, Math.PI);
-      ctx.fill();
-
-      ctx.fillStyle = "#dc2626";
-      ctx.beginPath();
-      ctx.moveTo(-4.5, -14);
-      ctx.lineTo(0, -22);
-      ctx.lineTo(5.5, -15);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(6, -15, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-      ctx.restore();
+    function escaparHtml(texto) {
+      return String(texto)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     const etapas = [
@@ -698,8 +763,8 @@ REGRAS DO JOGO
         def: { a: -0.5, h: 2, k: 5 },
         alvo: null,
         objetivoSecreto: null,
+        mostrarCasaNoVertice: false,
         destacarZerosAB: false,
-        casaNoVertice: false,
         perguntas: [
           {
             tipo: "opcao",
@@ -709,8 +774,7 @@ REGRAS DO JOGO
               "Decrescente em ]-∞, h] e crescente em [h, +∞[",
               "Crescente em ]-∞, k] e decrescente em [k, +∞["
             ],
-            correta: 0,
-            solucaoRef: "Crescente em ]-∞, h] e decrescente em [h, +∞[ — com a < 0 a parábola abre para baixo e muda de monotonia em x = h."
+            correta: 0
           },
           {
             tipo: "opcao",
@@ -720,16 +784,15 @@ REGRAS DO JOGO
               "Crescente em ]-∞, -3] e decrescente em [-3, +∞[",
               "Decrescente em ]-∞, -3] e crescente em [-3, +∞["
             ],
-            correta: 1,
-            solucaoRef: "Crescente em ]-∞, -3] e decrescente em [-3, +∞[ — a abcissa do vértice passa a ser x = -3."
+            correta: 1
           },
           {
             tipo: "texto",
-            texto: "3. O valor de k altera os intervalos onde a função cresce ou decresce? Justifica a partir do gráfico.",
-            solucaoRef: "Não altera os intervalos de monotonia: variar k desloca a curva apenas na vertical, mantendo a mesma abcissa x = h do vértice onde ocorre a mudança entre subir e descer."
+            texto: "3. O valor de k altera os intervalos onde a função cresce ou decresce? Justifica a partir do gráfico."
           }
         ],
-        dica: "Observa no gráfico que o ponto onde a curva deixa de subir e passa a descer (ou vice-versa) tem abcissa x = h. Experimenta variar apenas k e vê se x = h muda."
+        dica: "Observa no gráfico que o ponto onde a curva deixa de subir e passa a descer (ou vice-versa) tem abcissa x = h. Experimenta variar apenas k e vê se x = h muda.",
+        solucaoReferencia: "Para a < 0, a função é crescente em ]-∞, h] e decrescente em [h, +∞[ (com h = -3, passa a ]-∞, -3] e [-3, +∞[). Variar k apenas desloca verticalmente a curva, mantendo a abcissa x = h."
       },
       {
         nomeCurto: "2. Extremos",
@@ -738,13 +801,12 @@ REGRAS DO JOGO
         def: { a: -1, h: 1, k: 4 },
         alvo: null,
         objetivoSecreto: null,
+        mostrarCasaNoVertice: false,
         destacarZerosAB: false,
-        casaNoVertice: false,
         perguntas: [
           {
             tipo: "texto",
-            texto: "1. Em que condições o vértice V(h, k) corresponde a um máximo absoluto? Qual é o valor desse máximo e onde é atingido?",
-            solucaoRef: "Quando a < 0 (concavidade voltada para baixo): o máximo absoluto é k e é atingido em x = h."
+            texto: "1. Em que condições o vértice V(h, k) corresponde a um máximo absoluto? Qual é o valor desse máximo e onde é atingido?"
           },
           {
             tipo: "opcao",
@@ -754,8 +816,7 @@ REGRAS DO JOGO
               "Quando a < 0 (o mínimo absoluto é k, atingido em x = h)",
               "Quando k > 0 (independentemente do sinal de a)"
             ],
-            correta: 0,
-            solucaoRef: "Quando a > 0 (concavidade voltada para cima): o mínimo absoluto é k e é atingido em x = h."
+            correta: 0
           },
           {
             tipo: "opcao",
@@ -765,11 +826,11 @@ REGRAS DO JOGO
               "Para a < 0: ]-∞, h]  |  Para a > 0: [h, +∞[",
               "Para a < 0: ]-∞, k]  |  Para a > 0: [k, +∞["
             ],
-            correta: 2,
-            solucaoRef: "Para a < 0: D'f = ]-∞, k]; para a > 0: D'f = [k, +∞[."
+            correta: 2
           }
         ],
-        dica: "Testa um valor negativo e um valor positivo para a e observa se o ponto V(h, k) fica no topo da curva (máximo) ou no fundo (mínimo)."
+        dica: "Testa um valor negativo e um valor positivo para a e observa se o ponto V(h, k) fica no topo da curva (máximo) ou no fundo (mínimo).",
+        solucaoReferencia: "Quando a < 0, V(h, k) é máximo absoluto, com valor k atingido em x = h, e D'f = ]-∞, k]. Quando a > 0, há mínimo absoluto k em x = h e D'f = [k, +∞[."
       },
       {
         nomeCurto: "3. Fórmula Resolvente",
@@ -783,8 +844,8 @@ REGRAS DO JOGO
           texto: "Parábola original: g(x) = -0,5x² + 3x - 2,5"
         },
         objetivoSecreto: null,
+        mostrarCasaNoVertice: false,
         destacarZerosAB: false,
-        casaNoVertice: false,
         perguntas: [
           {
             tipo: "opcao",
@@ -794,8 +855,7 @@ REGRAS DO JOGO
               "Δ > 0: não tem zeros reais; Δ = 0: 2 zeros; Δ < 0: 1 zero",
               "Δ > 0: 1 zero; Δ = 0: não tem zeros; Δ < 0: 2 zeros distintos"
             ],
-            correta: 0,
-            solucaoRef: "Δ > 0 → 2 zeros reais distintos; Δ = 0 → 1 zero duplo; Δ < 0 → sem zeros reais."
+            correta: 0
           },
           {
             tipo: "opcao",
@@ -805,8 +865,7 @@ REGRAS DO JOGO
               "x = 1 e x = 5",
               "x = 2 e x = 3"
             ],
-            correta: 1,
-            solucaoRef: "Δ = 3² - 4(-0,5)(-2,5) = 9 - 5 = 4; x = (-3 ± 2) / (-1) ⇒ x = 1 e x = 5."
+            correta: 1
           },
           {
             tipo: "opcao",
@@ -816,21 +875,21 @@ REGRAS DO JOGO
               "a = -0,5, h = -3 e k = -2,5",
               "a = 0,5, h = 3 e k = 2"
             ],
-            correta: 0,
-            solucaoRef: "a = -0,5, h = 3 e k = 2, pois g(x) = -0,5(x - 3)² + 2."
+            correta: 0
           }
         ],
-        dica: "Substitui a = -0,5, b = 3 e c = -2,5 em Δ = b² - 4ac e depois na fórmula resolvente. No gráfico, o vértice da parábola tracejada está a meio caminho entre os dois zeros."
+        dica: "Substitui a = -0,5, b = 3 e c = -2,5 em Δ = b² - 4ac e depois na fórmula resolvente. No gráfico, o vértice da parábola tracejada está a meio caminho entre os dois zeros.",
+        solucaoReferencia: "Δ = 3² - 4(-0,5)(-2,5) = 9 - 5 = 4 > 0, logo há dois zeros distintos: x = 1 e x = 5. A forma canónica correspondente é g(x) = -0,5(x - 3)² + 2 (a = -0,5, h = 3, k = 2)."
       },
       {
         nomeCurto: "4. Desafio: Casa do Pai Natal",
         titulo: "Desafio Final I — Encontrar a Casa pela Equação Completa",
-        cenario: "O perfil da colina onde está a Casa do Pai Natal segue a equação completa f(x) = -0,5x² + 5x - 8 (em quilómetros). Altera a, h e k no gráfico e resolve as questões.",
+        cenario: "O perfil da colina onde está a Casa do Pai Natal segue a equação completa f(x) = -0,5x² + 5x - 8 (em quilómetros). Altera a, h e k desde a curva azul inicial até colocares a Casa do Pai Natal no vértice correto e resolve as questões.",
         def: { a: 1.5, h: -4, k: -3 },
         alvo: null,
         objetivoSecreto: { a: -0.5, h: 5, k: 4.5 },
+        mostrarCasaNoVertice: true,
         destacarZerosAB: false,
-        casaNoVertice: true,
         perguntas: [
           {
             tipo: "opcao",
@@ -840,8 +899,7 @@ REGRAS DO JOGO
               "(-5; 4,5)",
               "(5; -8)"
             ],
-            correta: 0,
-            solucaoRef: "h = -5 / (2 × (-0,5)) = 5 e k = f(5) = -0,5(25) + 25 - 8 = 4,5 ⇒ V(5; 4,5)."
+            correta: 0
           },
           {
             tipo: "opcao",
@@ -851,8 +909,7 @@ REGRAS DO JOGO
               "f(x) = -0,5(x - 5)² + 4,5",
               "f(x) = 0,5(x - 5)² - 8"
             ],
-            correta: 1,
-            solucaoRef: "f(x) = -0,5(x - 5)² + 4,5."
+            correta: 1
           },
           {
             tipo: "opcao",
@@ -862,16 +919,15 @@ REGRAS DO JOGO
               "Máximo absoluto 5 em x = 4,5; crescente em ]-∞, 4,5] e decrescente em [4,5, +∞[",
               "Máximo absoluto 4,5 em x = 5; crescente em ]-∞, 5] e decrescente em [5, +∞["
             ],
-            correta: 2,
-            solucaoRef: "Máximo absoluto 4,5 em x = 5; crescente em ]-∞, 5] e decrescente em [5, +∞[."
+            correta: 2
           },
           {
             tipo: "texto",
-            texto: "4. Constrói uma conjetura sobre a relação entre os extremos e a monotonia de uma função quadrática (explicando como o sinal de a e a abcissa h determinam simultaneamente o tipo de extremo e a mudança de monotonia).",
-            solucaoRef: "O sinal de a determina o sentido da concavidade e o tipo de extremo em x = h: se a > 0 há mínimo absoluto k e a função passa de decrescente a crescente em x = h; se a < 0 há máximo absoluto k e passa de crescente a decrescente em x = h."
+            texto: "4. Constrói uma conjetura sobre a relação entre os extremos e a monotonia de uma função quadrática (explicando como o sinal de a e a abcissa h determinam simultaneamente o tipo de extremo e a mudança de monotonia)."
           }
         ],
-        dica: "Usa h = -b/(2a) e k = f(h) para encontrar as coordenadas do vértice e ajusta a = -0,5, h = 5 e k = 4,5 nos seletores para colocar a Casa do Pai Natal no vértice."
+        dica: "Usa h = -b/(2a) e k = f(h) para encontrar as coordenadas do vértice e ajusta a, h e k nos seletores para a = -0,5, h = 5 e k = 4,5.",
+        solucaoReferencia: "Vértice em (5; 4,5), forma canónica f(x) = -0,5(x - 5)² + 4,5, máximo absoluto 4,5 em x = 5, crescente em ]-∞, 5] e decrescente em [5, +∞[."
       },
       {
         nomeCurto: "5. Desafio: Largura da Cidade",
@@ -885,68 +941,24 @@ REGRAS DO JOGO
           texto: "Parábola alvo: f(x) = -0,5x² + 5x - 8"
         },
         objetivoSecreto: { a: -0.5, h: 5, k: 4.5 },
+        mostrarCasaNoVertice: true,
         destacarZerosAB: true,
-        casaNoVertice: true,
         perguntas: [
           {
             tipo: "texto",
-            texto: "1. Calcula os zeros A e B da equação -0,5x² + 5x - 8 = 0. Determina a quantos quilómetros está A de B e conclui qual é a largura total da cidade de Natal",
-            solucaoRef: "Δ = 5² - 4(-0,5)(-8) = 25 - 16 = 9; x = (-5 ± 3) / (-1) ⇒ zeros em x = 2 e x = 8. A distância entre A e B é |8 - 2| = 6 km, logo a largura da cidade é 6 km."
+            texto: "1. Calcula os zeros A e B da equação -0,5x² + 5x - 8 = 0. Determina a quantos quilómetros está A de B e conclui qual é a largura total da cidade de Natal"
           }
         ],
-        dica: "Altera a, h e k até sobrepores à parábola alvo e aplica a fórmula resolvente a -0,5x² + 5x - 8 = 0 para obter as abcissas de A e B no eixo Ox; a distância entre eles dá-se subtraindo a menor abcissa à maior (em quilómetros)."
+        dica: "Altera a, h e k até sobrepores à parábola alvo e aplica a fórmula resolvente a -0,5x² + 5x - 8 = 0 para obter as abcissas de A e B no eixo Ox; a distância entre eles dá-se subtraindo a menor abcissa à maior (em quilómetros).",
+        solucaoReferencia: "Resolvendo -0,5x² + 5x - 8 = 0: Δ = 25 - 16 = 9, obtendo x = 2 e x = 8. A distância entre A e B é |8 - 2| = 6 km, logo a largura da cidade é 6 km."
       }
     ];
-
-    const materiaRetencao = [
-      {
-        etapa: "Etapa 1",
-        titulo: "Monotonia de f(x) = a(x - h)² + k",
-        pontos: [
-          "A mudança entre crescer e decrescer ocorre sempre na abcissa do vértice, x = <i>h</i>.",
-          "Se <i>a</i> < 0: crescente em ]-∞, <i>h</i>] e decrescente em [<i>h</i>, +∞[.",
-          "Se <i>a</i> > 0: decrescente em ]-∞, <i>h</i>] e crescente em [<i>h</i>, +∞[.",
-          "O parâmetro <i>k</i> desloca a curva na vertical e não altera os intervalos de monotonia."
-        ]
-      },
-      {
-        etapa: "Etapa 2",
-        titulo: "Extremos e Contradomínio",
-        pontos: [
-          "O vértice é o ponto V(<i>h</i>, <i>k</i>).",
-          "Se <i>a</i> < 0: existe máximo absoluto igual a <i>k</i> (em x = <i>h</i>) e D'f = ]-∞, <i>k</i>].",
-          "Se <i>a</i> > 0: existe mínimo absoluto igual a <i>k</i> (em x = <i>h</i>) e D'f = [<i>k</i>, +∞[."
-        ]
-      },
-      {
-        etapa: "Etapa 3",
-        titulo: "Fórmula Resolvente e Discriminante",
-        pontos: [
-          "Para <i>a</i>x² + bx + c = 0, o discriminante é Δ = b² - 4ac.",
-          "Δ > 0 → 2 zeros distintos; Δ = 0 → 1 zero duplo; Δ < 0 → sem zeros reais.",
-          "Os zeros são simétricos em relação ao eixo de simetria x = <i>h</i>."
-        ]
-      },
-      {
-        etapa: "Etapa 4",
-        titulo: "Forma Canónica, Equação Completa e Extremos",
-        pontos: [
-          "A partir de <i>a</i>x² + bx + c, obtém-se <i>h</i> = -b/(2<i>a</i>) e <i>k</i> = f(<i>h</i>).",
-          "A forma canónica f(x) = <i>a</i>(x - <i>h</i>)² + <i>k</i> evidencia diretamente o vértice V(<i>h</i>, <i>k</i>).",
-          "O sinal de <i>a</i> e a abcissa <i>h</i> ligam diretamente o tipo de extremo à monotonia."
-        ]
-      }
-    ];
-
-    const PALAVRA_PASSE_PROFESSOR = "quadratic";
 
     let indiceAtual = -1;
     let params = { ...etapas[0].def };
-    let resumoDesbloqueadoPorProfessor = false;
-    let professorAutenticado = false;
 
-    const estadoRespostas = etapas.map(et =>
-      et.perguntas.map(p => (p.tipo === "opcao" ? null : ""))
+    const estadoRespostas = etapas.map((et) =>
+      et.perguntas.map((p) => (p.tipo === "opcao" ? null : ""))
     );
 
     function guardarTextosAtuais() {
@@ -959,35 +971,64 @@ REGRAS DO JOGO
       });
     }
 
-    function verificarTrabalhoCompleto() {
-      guardarTextosAtuais();
+    function etapaEstaConcluida(idx) {
+      const et = etapas[idx];
+      const resp = estadoRespostas[idx];
 
-      for (let i = 0; i < etapas.length; i++) {
-        const et = etapas[i];
-        const respEt = estadoRespostas[i];
-
-        for (let j = 0; j < et.perguntas.length; j++) {
-          const p = et.perguntas[j];
-          if (p.tipo === "opcao") {
-            if (respEt[j] !== p.correta) {
-              return {
-                completo: false,
-                motivo: `Na ${et.nomeCurto}, seleciona e acerta na resposta da pergunta ${j + 1} antes de abrires o resumo final.`
-              };
-            }
-          } else {
-            const texto = (respEt[j] || "").trim();
-            if (!texto) {
-              return {
-                completo: false,
-                motivo: `Na ${et.nomeCurto}, escreve a tua resposta na pergunta ${j + 1} antes de abrires o resumo final.`
-              };
-            }
-          }
+      const todasPerguntasOk = et.perguntas.every((p, j) => {
+        if (p.tipo === "opcao") {
+          return resp[j] === p.correta;
         }
+        return typeof resp[j] === "string" && resp[j].trim().length > 0;
+      });
+
+      if (!todasPerguntasOk) return false;
+
+      if (et.objetivoSecreto) {
+        const acertouParametrosAlgumaVez = Boolean(et._acertouParametros);
+        const parametrosAtuaisCertos =
+          params.a === et.objetivoSecreto.a &&
+          params.h === et.objetivoSecreto.h &&
+          params.k === et.objetivoSecreto.k;
+        return acertouParametrosAlgumaVez || parametrosAtuaisCertos;
       }
 
-      return { completo: true, motivo: "" };
+      return true;
+    }
+
+    function contarEtapasConcluidas() {
+      let total = 0;
+      for (let i = 0; i < etapas.length; i++) {
+        if (etapaEstaConcluida(i)) total += 1;
+      }
+      return total;
+    }
+
+    function todoTrabalhoConcluido() {
+      return contarEtapasConcluidas() === etapas.length;
+    }
+
+    function atualizarEstadoConclusaoUI() {
+      if (indiceAtual < 0) return;
+      const concluida = etapaEstaConcluida(indiceAtual);
+      const totalConcluidas = contarEtapasConcluidas();
+
+      const lblGlobal = document.getElementById("lbl-progresso-global");
+      const badge = document.getElementById("badge-etapa-estado");
+      if (lblGlobal) {
+        lblGlobal.textContent = `Progresso total: ${totalConcluidas}/${etapas.length} etapas concluídas`;
+      }
+      if (badge) {
+        badge.className = "estado-conclusao-badge " + (concluida ? "badge-concluido" : "badge-pendente");
+        badge.textContent = concluida ? "Etapa concluída ✓" : "Etapa por concluir";
+      }
+
+      const btnProx = document.getElementById("btn-proxima");
+      if (btnProx && indiceAtual === etapas.length - 1) {
+        btnProx.textContent = todoTrabalhoConcluido() || resumoDesbloqueadoPeloProfessor
+          ? "Ver Resumo Final →"
+          : "Conclui Todas as Etapas para o Resumo 🔒";
+      }
     }
 
     function construirBarraNavegacao() {
@@ -1005,7 +1046,7 @@ REGRAS DO JOGO
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-etapa" + (indiceAtual === idx ? " ativa" : "");
-        btn.textContent = et.nomeCurto;
+        btn.textContent = etapaEstaConcluida(idx) ? `${et.nomeCurto} ✓` : et.nomeCurto;
         btn.onclick = () => irParaIndice(idx);
         barra.appendChild(btn);
       });
@@ -1015,6 +1056,98 @@ REGRAS DO JOGO
       const hStr = h >= 0 ? `x - ${h}` : `x + ${Math.abs(h)}`;
       const kStr = k >= 0 ? ` + ${k}` : ` - ${Math.abs(k)}`;
       return `Curva azul: f(x) = ${a}(${hStr})²${kStr}`;
+    }
+
+    function desenharCasaPaiNatalNoVertice(ctx, vx, vy) {
+      ctx.save();
+      ctx.translate(vx, vy);
+
+      // Sombra suave da casa na neve
+      ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 22, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Fachada da casa
+      ctx.fillStyle = "#991b1b";
+      ctx.strokeStyle = "#450a0a";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-15, -21, 30, 21);
+      ctx.strokeRect(-15, -21, 30, 21);
+
+      // Porta dourada
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(-4, -11, 8, 11);
+
+      // Janelinha iluminada
+      ctx.fillStyle = "#fde047";
+      ctx.fillRect(6, -15, 5, 5);
+
+      // Telhado nevado
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(-20, -21);
+      ctx.lineTo(0, -34);
+      ctx.lineTo(20, -21);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(-18, -22);
+      ctx.lineTo(0, -34);
+      ctx.lineTo(18, -22);
+      ctx.lineTo(11, -22);
+      ctx.lineTo(0, -29);
+      ctx.lineTo(-11, -22);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pai Natal no topo do telhado
+      ctx.translate(0, -34);
+
+      // Pernas / botas
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(-4, -3, 3, 3);
+      ctx.fillRect(1, -3, 3, 3);
+
+      // Casaco vermelho do Pai Natal
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.roundRect(-5, -11, 10, 8, 2);
+      ctx.fill();
+
+      // Cinto branco/dourado
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(-5, -6, 10, 2);
+
+      // Cabeça e barba branca
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath();
+      ctx.arc(0, -14, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(0, -12.5, 3.8, 0, Math.PI);
+      ctx.fill();
+
+      // Gorro de Natal
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(-4.5, -16);
+      ctx.lineTo(0, -23);
+      ctx.lineTo(5.5, -16);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(6, -16, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
     }
 
     function desenharGrafico() {
@@ -1069,7 +1202,7 @@ REGRAS DO JOGO
       ctx.stroke();
 
       ctx.fillStyle = "#374151";
-      ctx.font = "11px Arial";
+      ctx.font = "11px Inter, Arial";
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       for (let x = -6; x <= 8; x += 2) {
@@ -1136,7 +1269,7 @@ REGRAS DO JOGO
 
           if (etAtual.destacarZerosAB && zeros.length === 2) {
             ctx.fillStyle = "#111827";
-            ctx.font = "bold 13px Arial";
+            ctx.font = "bold 13px Inter, Arial";
             ctx.textAlign = "center";
             ctx.textBaseline = "bottom";
             ctx.fillText(idxZ === 0 ? "A" : "B", zx, oy - 8);
@@ -1146,21 +1279,20 @@ REGRAS DO JOGO
 
       const vx = toPxX(h);
       const vy = toPxY(k);
+      ctx.fillStyle = "#1d4ed8";
+      ctx.beginPath();
+      ctx.arc(vx, vy, 5.5, 0, Math.PI * 2);
+      ctx.fill();
 
-      if (etAtual.casaNoVertice) {
-        desenharCasaComPaiNatalNoVertice(ctx, vx, vy);
-      } else {
-        ctx.fillStyle = "#1d4ed8";
-        ctx.beginPath();
-        ctx.arc(vx, vy, 5.5, 0, Math.PI * 2);
-        ctx.fill();
+      if (etAtual.mostrarCasaNoVertice) {
+        desenharCasaPaiNatalNoVertice(ctx, vx, vy);
       }
 
       ctx.fillStyle = "#111827";
-      ctx.font = "bold 12px Arial";
+      ctx.font = "bold 12px Inter, Arial";
       ctx.textAlign = "left";
       ctx.textBaseline = "bottom";
-      ctx.fillText(`V(${h}, ${k})`, vx + 8, vy - 6);
+      ctx.fillText(`V(${h}, ${k})`, vx + 16, vy - 6);
 
       ctx.restore();
     }
@@ -1192,12 +1324,15 @@ REGRAS DO JOGO
       const secreto = etAtual.objetivoSecreto;
       const boxCerto = document.getElementById("estado-ahk-box");
       if (secreto && a === secreto.a && h === secreto.h && k === secreto.k) {
+        etAtual._acertouParametros = true;
         boxCerto.classList.remove("oculto");
         boxCerto.innerHTML = `Está certo! ✅ (<i>a</i> = ${a}, <i>h</i> = ${h}, <i>k</i> = ${k})`;
       } else {
         boxCerto.classList.add("oculto");
       }
 
+      construirBarraNavegacao();
+      atualizarEstadoConclusaoUI();
       requestAnimationFrame(desenharGrafico);
     }
 
@@ -1266,6 +1401,8 @@ REGRAS DO JOGO
               estadoRespostas[indiceAtual][idxP] = Number(sel.value);
             }
             construirPerguntas();
+            construirBarraNavegacao();
+            atualizarEstadoConclusaoUI();
           };
 
           linha.appendChild(sel);
@@ -1278,6 +1415,8 @@ REGRAS DO JOGO
           ta.value = respostasEtapa[idxP] || "";
           ta.oninput = () => {
             estadoRespostas[indiceAtual][idxP] = ta.value;
+            construirBarraNavegacao();
+            atualizarEstadoConclusaoUI();
           };
           div.appendChild(ta);
         }
@@ -1286,148 +1425,24 @@ REGRAS DO JOGO
       });
     }
 
-    function renderizarResumo() {
-      const grelha = document.getElementById("conteudo-resumo");
-      grelha.innerHTML = materiaRetencao.map(item => {
-        const pontosHtml = item.pontos
-          .map(pt => `<li>${aplicarItalicoCoeficientes(pt)}</li>`)
-          .join("");
-        return `
-          <article class="cartao-materia">
-            <div class="cartao-materia-topo">
-              <span class="cartao-materia-etapa">${item.etapa}</span>
-            </div>
-            <div class="cartao-materia-titulo">${aplicarItalicoCoeficientes(item.titulo)}</div>
-            <ul class="lista-retencao">${pontosHtml}</ul>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function mostrarResumo(forcarDesbloqueio = false) {
-      const verificacao = verificarTrabalhoCompleto();
+    function mostrarResumo() {
+      guardarTextosAtuais();
       const fb = document.getElementById("lbl-feedback");
 
-      if (!verificacao.completo && !forcarDesbloqueio && !resumoDesbloqueadoPorProfessor) {
-        document.getElementById("painel-resumo").classList.add("oculto");
-        fb.innerHTML = aplicarItalicoCoeficientes(`Ainda não concluíste todo o trabalho: ${verificacao.motivo}`);
+      if (!todoTrabalhoConcluido() && !resumoDesbloqueadoPeloProfessor) {
+        const concluido = contarEtapasConcluidas();
+        fb.innerHTML = aplicarItalicoCoeficientes(
+          `Ainda falta concluir o trabalho (${concluido}/${etapas.length} etapas concluídas). Responde a todas as perguntas e acerta os valores de a, h e k nas etapas de desafio para desbloquear o resumo final.`
+        );
         fb.classList.remove("oculto");
         fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
         return;
       }
 
-      if (forcarDesbloqueio) {
-        resumoDesbloqueadoPorProfessor = true;
-      }
-
       fb.classList.add("oculto");
-      renderizarResumo();
       const painel = document.getElementById("painel-resumo");
       painel.classList.remove("oculto");
       painel.scrollIntoView({ behavior: "smooth" });
-    }
-
-    function atualizarEstadoModalProfessor() {
-      const loginBox = document.getElementById("prof-ecra-login");
-      const painelBox = document.getElementById("prof-ecra-painel");
-      const btnSair = document.getElementById("btn-sair-professor");
-      const btnDesbloquear = document.getElementById("btn-desbloquear-resumo-prof");
-      const subtitulo = document.getElementById("subtitulo-modal-professor");
-
-      if (!professorAutenticado) {
-        loginBox.classList.remove("oculto");
-        painelBox.classList.add("oculto");
-        btnSair.classList.add("oculto");
-        btnDesbloquear.classList.add("oculto");
-        subtitulo.textContent = "Acesso restrito a docentes mediante palavra-passe.";
-        return;
-      }
-
-      guardarTextosAtuais();
-      loginBox.classList.add("oculto");
-      painelBox.classList.remove("oculto");
-      btnSair.classList.remove("oculto");
-      btnDesbloquear.classList.remove("oculto");
-
-      const estadoJogo = indiceAtual === -1
-        ? "Na Introdução"
-        : `Na ${etapas[indiceAtual].nomeCurto} (a = ${params.a}, h = ${params.h}, k = ${params.k})`;
-      const verificacao = verificarTrabalhoCompleto();
-      subtitulo.textContent = `Sessão ativa • Estado atual: ${estadoJogo} • Trabalho completo: ${verificacao.completo ? "Sim" : "Não"}`;
-
-      painelBox.innerHTML = etapas.map((et, i) => {
-        const respEt = estadoRespostas[i];
-        const itensHtml = et.perguntas.map((p, j) => {
-          if (p.tipo === "opcao") {
-            const esc = respEt[j];
-            const txtEsc = esc !== null && esc !== undefined ? p.opcoes[esc] : "(sem escolha)";
-            const certa = esc === p.correta;
-            const badge = certa
-              ? `<span class="prof-badge-ok">Correta ✓</span>`
-              : `<span class="prof-badge-pend">Pendente / Incorreta</span>`;
-            return `
-              <div class="prof-item">
-                <div><strong>${aplicarItalicoCoeficientes(p.texto)}</strong> — ${badge}</div>
-                <div>Resposta do aluno: ${aplicarItalicoCoeficientes(txtEsc)}</div>
-                <div class="prof-solucao">Solução de referência: ${aplicarItalicoCoeficientes(p.solucaoRef)}</div>
-              </div>
-            `;
-          } else {
-            const txt = (respEt[j] || "").trim();
-            const preenchida = txt.length > 0;
-            const badge = preenchida
-              ? `<span class="prof-badge-ok">Respondida</span>`
-              : `<span class="prof-badge-pend">Por preencher</span>`;
-            return `
-              <div class="prof-item">
-                <div><strong>${aplicarItalicoCoeficientes(p.texto)}</strong> — ${badge}</div>
-                <div>Resposta do aluno: ${preenchida ? aplicarItalicoCoeficientes(txt) : "<em>(sem resposta escrita)</em>"}</div>
-                <div class="prof-solucao">Solução de referência: ${aplicarItalicoCoeficientes(p.solucaoRef)}</div>
-              </div>
-            `;
-          }
-        }).join("");
-
-        return `
-          <div class="prof-etapa-bloco">
-            <h3 style="margin-bottom: 6px;">${aplicarItalicoCoeficientes(et.nomeCurto)} — ${aplicarItalicoCoeficientes(et.titulo)}</h3>
-            ${itensHtml}
-          </div>
-        `;
-      }).join("");
-    }
-
-    function abrirModalProfessor() {
-      const modal = document.getElementById("modal-professor");
-      modal.classList.remove("oculto");
-      document.getElementById("prof-erro-passe").classList.add("oculto");
-      atualizarEstadoModalProfessor();
-      if (!professorAutenticado) {
-        const inp = document.getElementById("input-passe-professor");
-        inp.value = "";
-        setTimeout(() => inp.focus(), 20);
-      }
-    }
-
-    function fecharModalProfessor() {
-      document.getElementById("modal-professor").classList.add("oculto");
-    }
-
-    function validarPalavraPasseProfessor() {
-      const inp = document.getElementById("input-passe-professor");
-      const erro = document.getElementById("prof-erro-passe");
-      const tentativa = (inp.value || "").trim().toLowerCase();
-
-      if (tentativa === PALAVRA_PASSE_PROFESSOR) {
-        professorAutenticado = true;
-        erro.classList.add("oculto");
-        inp.value = "";
-        atualizarEstadoModalProfessor();
-      } else {
-        erro.textContent = "Palavra-passe incorreta. Tenta novamente.";
-        erro.classList.remove("oculto");
-        inp.focus();
-      }
     }
 
     function irParaIndice(novoIndice) {
@@ -1460,14 +1475,227 @@ REGRAS DO JOGO
       document.getElementById("lbl-progresso").textContent = `Etapa ${indiceAtual + 1} de ${etapas.length}`;
       document.getElementById("lbl-titulo").textContent = et.titulo;
       document.getElementById("lbl-cenario").innerHTML = aplicarItalicoCoeficientes(et.cenario);
-      document.getElementById("btn-proxima").textContent =
-        indiceAtual === etapas.length - 1 ? "Ver Resumo Final →" : "Próxima →";
 
       construirPerguntas();
       atualizarPainelAHK();
     }
 
-    ["a", "h", "k"].forEach(chave => {
+    function atualizarBotaoProfessor() {
+      const btn = document.getElementById("btn-modo-professor");
+      if (!btn) return;
+      if (professorAutenticado) {
+        btn.textContent = "Modo Professor (Ativo)";
+        btn.classList.add("ativo");
+      } else {
+        btn.textContent = "Modo Professor";
+        btn.classList.remove("ativo");
+      }
+    }
+
+    function renderizarPainelProfessor() {
+      const ecraLogin = document.getElementById("prof-ecra-login");
+      const ecraPainel = document.getElementById("prof-ecra-painel");
+
+      if (!professorAutenticado) {
+        ecraLogin.classList.remove("oculto");
+        ecraPainel.classList.add("oculto");
+        return;
+      }
+
+      guardarTextosAtuais();
+      ecraLogin.classList.add("oculto");
+      ecraPainel.classList.remove("oculto");
+
+      const concluido = contarEtapasConcluidas();
+      const ecraAtualTexto = indiceAtual === -1 ? "Introdução" : etapas[indiceAtual].nomeCurto;
+
+      const blocosEtapasHtml = etapas.map((et, idx) => {
+        const ok = etapaEstaConcluida(idx);
+        const linhasPerguntas = et.perguntas.map((p, j) => {
+          const resp = estadoRespostas[idx][j];
+          if (p.tipo === "opcao") {
+            const escolhaTxt = resp !== null && resp !== undefined ? p.opcoes[resp] : "(sem escolha)";
+            const certaTxt = p.opcoes[p.correta];
+            const acertou = resp === p.correta;
+            return `<div style="margin-top: 6px;">
+              <div><strong>${aplicarItalicoCoeficientes(escaparHtml(p.texto))}</strong></div>
+              <div>Resposta do aluno: ${escaparHtml(escolhaTxt)} — <strong>${acertou ? "Certo ✓" : "Por concluir / Incorreto"}</strong></div>
+              <div>Solução: ${escaparHtml(certaTxt)}</div>
+            </div>`;
+          } else {
+            const textoAluno = (resp || "").trim() || "(sem resposta escrita)";
+            return `<div style="margin-top: 6px;">
+              <div><strong>${aplicarItalicoCoeficientes(escaparHtml(p.texto))}</strong></div>
+              <div>Resposta do aluno: ${escaparHtml(textoAluno)}</div>
+            </div>`;
+          }
+        }).join("");
+
+        let extraDesafio = "";
+        if (et.objetivoSecreto) {
+          const obj = et.objetivoSecreto;
+          const okAhk = Boolean(et._acertouParametros) || (params.a === obj.a && params.h === obj.h && params.k === obj.k);
+          extraDesafio = `<div style="margin-top: 6px;">Parâmetros alvo: <i>a</i> = ${obj.a}, <i>h</i> = ${obj.h}, <i>k</i> = ${obj.k} — <strong>${okAhk ? "Acertados ✓" : "Por acertar"}</strong></div>`;
+        }
+
+        return `<div class="prof-etapa-bloco">
+          <div><strong>${escaparHtml(et.nomeCurto)} — ${escaparHtml(et.titulo)}</strong> [${ok ? "Concluída ✓" : "Por concluir"}]</div>
+          ${extraDesafio}
+          ${linhasPerguntas}
+          <div style="margin-top: 6px; color: #fde68a;"><strong>Nota de referência:</strong> ${aplicarItalicoCoeficientes(escaparHtml(et.solucaoReferencia))}</div>
+        </div>`;
+      }).join("");
+
+      ecraPainel.innerHTML = `
+        <div class="prof-secao">
+          <div><strong>Progresso do aluno:</strong> ${concluido} / ${etapas.length} etapas concluídas</div>
+          <div><strong>Ecrã atual:</strong> ${escaparHtml(ecraAtualTexto)}</div>
+          <div><strong>Parâmetros atuais:</strong> <i>a</i> = ${params.a}, <i>h</i> = ${params.h}, <i>k</i> = ${params.k}</div>
+          <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px;">
+            <button id="btn-prof-desbloquear-resumo" type="button">Desbloquear e Mostrar Resumo</button>
+            <button id="btn-prof-sair" class="btn-fechar-modal" type="button">Sair do Modo Professor</button>
+          </div>
+        </div>
+        ${blocosEtapasHtml}
+      `;
+
+      document.getElementById("btn-prof-desbloquear-resumo").onclick = () => {
+        resumoDesbloqueadoPeloProfessor = true;
+        fecharModalProfessor();
+        if (indiceAtual < 0) {
+          irParaIndice(etapas.length - 1);
+        }
+        mostrarResumo();
+      };
+
+      document.getElementById("btn-prof-sair").onclick = () => {
+        professorAutenticado = false;
+        atualizarBotaoProfessor();
+        renderizarPainelProfessor();
+      };
+    }
+
+    function abrirModalProfessor() {
+      const modal = document.getElementById("modal-professor");
+      modal.classList.remove("oculto");
+      renderizarPainelProfessor();
+      if (!professorAutenticado) {
+        const inp = document.getElementById("input-passe-professor");
+        inp.value = "";
+        document.getElementById("erro-passe-professor").classList.add("oculto");
+        inp.focus();
+      }
+    }
+
+    function fecharModalProfessor() {
+      document.getElementById("modal-professor").classList.add("oculto");
+    }
+
+    function submeterPasseProfessor() {
+      const inp = document.getElementById("input-passe-professor");
+      const erro = document.getElementById("erro-passe-professor");
+      const tentativa = (inp.value || "").trim().toLowerCase();
+      if (tentativa === PALAVRA_PASSE_PROFESSOR) {
+        professorAutenticado = true;
+        erro.classList.add("oculto");
+        atualizarBotaoProfessor();
+        renderizarPainelProfessor();
+      } else {
+        erro.classList.remove("oculto");
+        inp.focus();
+      }
+    }
+
+    function construirLuzesTopo() {
+      const topo = document.querySelector(".topo-controlos");
+      if (!topo || document.getElementById("faixa-luzes-topo")) return;
+
+      const faixa = document.createElement("div");
+      faixa.id = "faixa-luzes-topo";
+      faixa.className = "faixa-luzes";
+      faixa.style.flexBasis = "100%";
+      faixa.setAttribute("aria-hidden", "true");
+
+      for (let i = 0; i < 16; i++) {
+        const lamp = document.createElement("span");
+        lamp.className = "lampada-natal";
+        faixa.appendChild(lamp);
+      }
+
+      topo.insertBefore(faixa, topo.firstChild);
+    }
+
+    function iniciarNeveGitHub() {
+      const canvasNeve = document.getElementById("canvas-neve");
+      if (!canvasNeve) return;
+
+      const ctxNeve = canvasNeve.getContext("2d");
+      const reduzMovimento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let largura = window.innerWidth;
+      let altura = window.innerHeight;
+      let flocos = [];
+
+      function ajustarTamanhoNeve() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        largura = window.innerWidth;
+        altura = window.innerHeight;
+        canvasNeve.width = Math.max(1, Math.floor(largura * dpr));
+        canvasNeve.height = Math.max(1, Math.floor(altura * dpr));
+        ctxNeve.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function criarFlocos() {
+        const quantidade = Math.min(60, Math.max(22, Math.floor(largura / 24)));
+        flocos = Array.from({ length: quantidade }, () => ({
+          x: Math.random() * largura,
+          y: Math.random() * altura,
+          raio: 1.2 + Math.random() * 2,
+          velY: 0.45 + Math.random() * 0.85,
+          balanco: Math.random() * Math.PI * 2,
+          velBalanco: 0.01 + Math.random() * 0.015,
+          opacidade: 0.25 + Math.random() * 0.45
+        }));
+      }
+
+      function desenharQuadroNeve() {
+        ctxNeve.clearRect(0, 0, largura, altura);
+        for (const f of flocos) {
+          if (!reduzMovimento) {
+            f.y += f.velY;
+            f.balanco += f.velBalanco;
+            f.x += Math.sin(f.balanco) * 0.35;
+
+            if (f.y > altura + 8) {
+              f.y = -8;
+              f.x = Math.random() * largura;
+            }
+            if (f.x > largura + 8) f.x = -8;
+            if (f.x < -8) f.x = largura + 8;
+          }
+
+          ctxNeve.fillStyle = `rgba(255, 255, 255, ${f.opacidade})`;
+          ctxNeve.beginPath();
+          ctxNeve.arc(f.x, f.y, f.raio, 0, Math.PI * 2);
+          ctxNeve.fill();
+        }
+
+        if (!reduzMovimento) {
+          requestAnimationFrame(desenharQuadroNeve);
+        }
+      }
+
+      ajustarTamanhoNeve();
+      criarFlocos();
+      desenharQuadroNeve();
+
+      window.addEventListener("resize", () => {
+        ajustarTamanhoNeve();
+        criarFlocos();
+        if (reduzMovimento) desenharQuadroNeve();
+      });
+    }
+
+    ["a", "h", "k"].forEach((chave) => {
       document.getElementById(`slider-${chave}`).oninput = (e) => {
         sincronizarValor(chave, e.target.value);
       };
@@ -1494,34 +1722,22 @@ REGRAS DO JOGO
       if (indiceAtual < etapas.length - 1) {
         irParaIndice(indiceAtual + 1);
       } else {
-        mostrarResumo(false);
+        mostrarResumo();
       }
     };
 
     document.getElementById("btn-modo-professor").onclick = abrirModalProfessor;
-    document.getElementById("btn-fechar-modal-prof").onclick = fecharModalProfessor;
-    document.getElementById("btn-confirmar-passe-prof").onclick = validarPalavraPasseProfessor;
-    document.getElementById("input-passe-professor").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        validarPalavraPasseProfessor();
-      }
-    });
-    document.getElementById("btn-sair-professor").onclick = () => {
-      professorAutenticado = false;
-      atualizarEstadoModalProfessor();
+    document.getElementById("btn-fechar-professor").onclick = fecharModalProfessor;
+    document.getElementById("btn-entrar-professor").onclick = submeterPasseProfessor;
+    document.getElementById("input-passe-professor").onkeydown = (e) => {
+      if (e.key === "Enter") submeterPasseProfessor();
     };
-    document.getElementById("btn-desbloquear-resumo-prof").onclick = () => {
-      fecharModalProfessor();
-      if (indiceAtual < etapas.length - 1) {
-        irParaIndice(etapas.length - 1);
-      }
-      mostrarResumo(true);
-    };
-    document.getElementById("modal-professor").addEventListener("click", (e) => {
+    document.getElementById("modal-professor").onclick = (e) => {
       if (e.target.id === "modal-professor") fecharModalProfessor();
-    });
+    };
 
+    construirLuzesTopo();
+    iniciarNeveGitHub();
     irParaIndice(-1);
   </script>
 </body>
