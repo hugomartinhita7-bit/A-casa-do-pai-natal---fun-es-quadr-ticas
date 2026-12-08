@@ -164,6 +164,7 @@
       font-size: 13px;
       text-align: center;
       color: #fca5a5;
+      margin-bottom: 10px;
     }
 
     .certo-caixa {
@@ -511,19 +512,24 @@ REGRAS DO JOGO
       {
         nomeCurto: "4. Desafio: Casa do Pai Natal",
         titulo: "Desafio Final I — Encontrar a Casa pela Equação Completa",
-        cenario: "O perfil da colina onde está a Casa do Pai Natal segue a equação completa f(x) = -0,5x² + 4x + 1. Resolve a equação para descobrir onde está a casa (vértice máximo), ajusta os valores de a, h e k nos seletores e formula uma conjetura.",
-        def: { a: -1, h: 0, k: 2 },
-        alvo: null,
-        objetivoSecreto: { a: -0.5, h: 4, k: 9 },
+        cenario: "O perfil da colina onde está a Casa do Pai Natal segue a equação completa f(x) = -0,5x² + 5x - 8 (em quilómetros). No gráfico está a tracejado a parábola alvo; altera a, h e k desde a curva azul inicial até a sobrepores à curva alvo e resolve as questões.",
+        def: { a: 1.5, h: -4, k: -3 },
+        alvo: {
+          a: -0.5,
+          h: 5,
+          k: 4.5,
+          texto: "Parábola alvo: f(x) = -0,5x² + 5x - 8"
+        },
+        objetivoSecreto: { a: -0.5, h: 5, k: 4.5 },
         destacarZerosAB: false,
         perguntas: [
           {
             tipo: "opcao",
-            texto: "1. A partir da equação completa f(x) = -0,5x² + 4x + 1, quais são as coordenadas (h, k) da Casa do Pai Natal?",
+            texto: "1. A partir da equação completa f(x) = -0,5x² + 5x - 8, quais são as coordenadas (h, k) da Casa do Pai Natal?",
             opcoes: [
-              "(4, 9)",
-              "(-4, 9)",
-              "(4, 1)"
+              "(5; 4,5)",
+              "(-5; 4,5)",
+              "(5; -8)"
             ],
             correta: 0
           },
@@ -531,9 +537,9 @@ REGRAS DO JOGO
             tipo: "opcao",
             texto: "2. Qual é a expressão da colina na forma canónica f(x) = a(x - h)² + k?",
             opcoes: [
-              "f(x) = -0,5(x + 4)² + 9",
-              "f(x) = -0,5(x - 4)² + 9",
-              "f(x) = 0,5(x - 4)² + 1"
+              "f(x) = -0,5(x + 5)² + 4,5",
+              "f(x) = -0,5(x - 5)² + 4,5",
+              "f(x) = 0,5(x - 5)² - 8"
             ],
             correta: 1
           },
@@ -541,9 +547,9 @@ REGRAS DO JOGO
             tipo: "opcao",
             texto: "3. Qual é o extremo absoluto e a monotonia da colina da Casa do Pai Natal?",
             opcoes: [
-              "Mínimo absoluto 9 em x = 4; decrescente em ]-∞, 4] e crescente em [4, +∞[",
-              "Máximo absoluto 4 em x = 9; crescente em ]-∞, 9] e decrescente em [9, +∞[",
-              "Máximo absoluto 9 em x = 4; crescente em ]-∞, 4] e decrescente em [4, +∞["
+              "Mínimo absoluto 4,5 em x = 5; decrescente em ]-∞, 5] e crescente em [5, +∞[",
+              "Máximo absoluto 5 em x = 4,5; crescente em ]-∞, 4,5] e decrescente em [4,5, +∞[",
+              "Máximo absoluto 4,5 em x = 5; crescente em ]-∞, 5] e decrescente em [5, +∞["
             ],
             correta: 2
           },
@@ -552,15 +558,20 @@ REGRAS DO JOGO
             texto: "4. Constrói uma conjetura sobre a relação entre os extremos e a monotonia de uma função quadrática (explicando como o sinal de a e a abcissa h determinam simultaneamente o tipo de extremo e a mudança de monotonia)."
           }
         ],
-        dica: "Usa h = -b/(2a) e k = f(h) para encontrar as coordenadas do vértice e ajusta a, h e k nos seletores até obteres a expressão correta da colina."
+        dica: "Usa h = -b/(2a) e k = f(h) para encontrar as coordenadas do vértice e ajusta a, h e k nos seletores até sobrepores a curva azul à parábola alvo a tracejado."
       },
       {
         nomeCurto: "5. Desafio: Largura da Cidade",
         titulo: "Desafio Final II — Distância Entre os Zeros A e B (Largura da Cidade)",
-        cenario: "A colina nevada da cidade tem perfil dado por f(x) = -0,5x² + 5x - 8 (com x e f(x) em quilómetros). Os pontos A e B assinalados no gráfico correspondem aos dois zeros onde a colina toca o solo (os extremos da cidade).",
-        def: { a: -0.5, h: 5, k: 4.5 },
-        alvo: null,
-        objetivoSecreto: null,
+        cenario: "A colina nevada da cidade tem o mesmo perfil dado por f(x) = -0,5x² + 5x - 8 (com x e f(x) em quilómetros). No gráfico está a tracejado a parábola alvo; altera a, h e k desde a curva azul inicial até a sobrepores à curva alvo, observa os zeros A e B onde a colina toca o solo e responde.",
+        def: { a: 2, h: -3, k: -4 },
+        alvo: {
+          a: -0.5,
+          h: 5,
+          k: 4.5,
+          texto: "Parábola alvo: f(x) = -0,5x² + 5x - 8"
+        },
+        objetivoSecreto: { a: -0.5, h: 5, k: 4.5 },
         destacarZerosAB: true,
         perguntas: [
           {
@@ -568,7 +579,7 @@ REGRAS DO JOGO
             texto: "1. Calcula os zeros A e B da equação -0,5x² + 5x - 8 = 0. Determina a quantos quilómetros está A de B e conclui qual é a largura total da cidade de Natal"
           }
         ],
-        dica: "Aplica a fórmula resolvente a -0,5x² + 5x - 8 = 0 para obter as abcissas de A e B no eixo Ox; a distância entre eles dá-se subtraindo a menor abcissa à maior (em quilómetros)."
+        dica: "Altera a, h e k até sobrepores à parábola alvo e aplica a fórmula resolvente a -0,5x² + 5x - 8 = 0 para obter as abcissas de A e B no eixo Ox; a distância entre eles dá-se subtraindo a menor abcissa à maior (em quilómetros)."
       }
     ];
 
