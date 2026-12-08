@@ -303,8 +303,8 @@ REGRAS DO JOGO
 1. O jogo tem 5 etapas: 3 de exploração (monotonia, extremos e fórmula resolvente) e 2 de desafio final.
 2. Em qualquer etapa, altera a, h e k nos seletores ao lado e observa a curva no gráfico.
 3. Nas perguntas de opções, escolhe na caixa de seleção; nas perguntas de escrita, regista o teu raciocínio ou conjetura.
-4. As respostas são guardadas automaticamente no navegador; podes também clicar em "Guardar Respostas" ou "Limpar Respostas".
-5. Podes navegar livremente entre a Introdução e qualquer etapa e usar "Dica" sempre que precisares.</div>
+4. Podes navegar livremente entre a Introdução e qualquer etapa.
+5. Usa "Dica" sempre que precisares de orientação e consulta o resumo final no último desafio.</div>
 
       <div style="text-align: right;">
         <button id="btn-iniciar" type="button">Iniciar Jogo →</button>
@@ -358,8 +358,6 @@ REGRAS DO JOGO
         <div class="acoes">
           <button id="btn-anterior" type="button">← Anterior</button>
           <button id="btn-dica" type="button">Dica</button>
-          <button id="btn-guardar" type="button">Guardar Respostas</button>
-          <button id="btn-limpar" type="button">Limpar Respostas</button>
           <button id="btn-proxima" type="button">Próxima →</button>
         </div>
 
@@ -374,8 +372,6 @@ REGRAS DO JOGO
   </div>
 
   <script>
-    const STORAGE_KEY = "rumo_topo_cidade_respostas_v1";
-
     const etapas = [
       {
         nomeCurto: "1. Monotonia",
@@ -563,34 +559,9 @@ REGRAS DO JOGO
     let indiceAtual = -1;
     let params = { ...etapas[0].def };
 
-    function criarEstadoVazio() {
-      return etapas.map(et =>
-        et.perguntas.map(p => (p.tipo === "opcao" ? null : ""))
-      );
-    }
-
-    function carregarEstadoGuardado() {
-      try {
-        const bruto = localStorage.getItem(STORAGE_KEY);
-        if (!bruto) return criarEstadoVazio();
-        const parsed = JSON.parse(bruto);
-        if (!Array.isArray(parsed) || parsed.length !== etapas.length) return criarEstadoVazio();
-
-        return etapas.map((et, i) =>
-          et.perguntas.map((p, j) => {
-            const val = Array.isArray(parsed[i]) ? parsed[i][j] : null;
-            if (p.tipo === "opcao") {
-              return typeof val === "number" && val >= 0 && val < p.opcoes.length ? val : null;
-            }
-            return typeof val === "string" ? val : "";
-          })
-        );
-      } catch (e) {
-        return criarEstadoVazio();
-      }
-    }
-
-    let estadoRespostas = carregarEstadoGuardado();
+    const estadoRespostas = etapas.map(et =>
+      et.perguntas.map(p => (p.tipo === "opcao" ? null : ""))
+    );
 
     function guardarTextosAtuais() {
       if (indiceAtual < 0) return;
@@ -600,13 +571,6 @@ REGRAS DO JOGO
           if (el) estadoRespostas[indiceAtual][i] = el.value;
         }
       });
-    }
-
-    function persistirNoArmazenamento() {
-      guardarTextosAtuais();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(estadoRespostas));
-      } catch (e) {}
     }
 
     function construirBarraNavegacao() {
@@ -864,8 +828,11 @@ REGRAS DO JOGO
           }
 
           sel.onchange = () => {
-            estadoRespostas[indiceAtual][idxP] = sel.value === "" ? null : Number(sel.value);
-            persistirNoArmazenamento();
+            if (sel.value === "") {
+              estadoRespostas[indiceAtual][idxP] = null;
+            } else {
+              estadoRespostas[indiceAtual][idxP] = Number(sel.value);
+            }
             construirPerguntas();
           };
 
@@ -879,7 +846,6 @@ REGRAS DO JOGO
           ta.value = respostasEtapa[idxP] || "";
           ta.oninput = () => {
             estadoRespostas[indiceAtual][idxP] = ta.value;
-            persistirNoArmazenamento();
           };
           div.appendChild(ta);
         }
@@ -889,7 +855,7 @@ REGRAS DO JOGO
     }
 
     function mostrarResumo() {
-      persistirNoArmazenamento();
+      guardarTextosAtuais();
       const painel = document.getElementById("painel-resumo");
       painel.classList.remove("oculto");
       const linhas = etapas.map((et, i) => {
@@ -912,7 +878,9 @@ REGRAS DO JOGO
     }
 
     function irParaIndice(novoIndice) {
-      persistirNoArmazenamento();
+      try {
+        guardarTextosAtuais();
+      } catch (e) {}
 
       indiceAtual = novoIndice;
       if (indiceAtual >= 0) {
@@ -968,75 +936,8 @@ REGRAS DO JOGO
       fb.classList.remove("oculto");
     };
 
-    document.getElementById("btn-guardar").onclick = () => {
-      persistirNoArmazenamento();
-      const fb = document.getElementById("lbl-feedback");
-      fb.textContent = "Respostas guardadas neste navegador.";
-      fb.classList.remove("oculto");
-    };
-
-    document.getElementById("btn-limpar").onclick = () => {
-      estadoRespostas = criarEstadoVazio();
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (e) {}
-      construirPerguntas();
-      const fb = document.getElementById("lbl-feedback");
-      fb.textContent = "Respostas limpas.";
-      fb.classList.remove("oculto");
-    };
-
     document.getElementById("btn-proxima").onclick = () => {
-      persistirNoArmazenamento();
-      if (indiceAtual < etapas.length - 1) {
-        irParaIndice(indiceAtual + 1);
-      } else {
-        mostrarResumo();
-      }
-    };
-
-    irParaIndice(-1);
-  </script>
-</body>
-</html>
-      document.getElementById(`num-${chave}`).onchange = (e) => {
-        sincronizarValor(chave, e.target.value);
-      };
-    });
-
-    window.addEventListener("resize", () => {
-      if (indiceAtual >= 0) requestAnimationFrame(desenharGrafico);
-    });
-
-    document.getElementById("btn-iniciar").onclick = () => irParaIndice(0);
-    document.getElementById("btn-anterior").onclick = () => irParaIndice(indiceAtual - 1);
-
-    document.getElementById("btn-dica").onclick = () => {
-      const fb = document.getElementById("lbl-feedback");
-      fb.textContent = `Dica: ${etapas[indiceAtual].dica}`;
-      fb.classList.remove("oculto");
-    };
-
-    document.getElementById("btn-guardar").onclick = () => {
-      persistirNoArmazenamento();
-      const fb = document.getElementById("lbl-feedback");
-      fb.textContent = "Respostas guardadas neste navegador.";
-      fb.classList.remove("oculto");
-    };
-
-    document.getElementById("btn-limpar").onclick = () => {
-      estadoRespostas = criarEstadoVazio();
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (e) {}
-      construirPerguntas();
-      const fb = document.getElementById("lbl-feedback");
-      fb.textContent = "Respostas limpas.";
-      fb.classList.remove("oculto");
-    };
-
-    document.getElementById("btn-proxima").onclick = () => {
-      persistirNoArmazenamento();
+      guardarTextosAtuais();
       if (indiceAtual < etapas.length - 1) {
         irParaIndice(indiceAtual + 1);
       } else {
