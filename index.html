@@ -48,6 +48,16 @@
       z-index: 5;
     }
 
+    /* Camada de serpentinas festivas sem bloquear cliques */
+    #canvas-serpentinas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
     /* Faixa de luzes de Natal no topo */
     .faixa-luzes {
       position: relative;
@@ -297,6 +307,41 @@
       display: block;
       width: 100%;
       max-height: 340px;
+      object-fit: cover;
+    }
+
+    .painel-vitoria-topo {
+      text-align: center;
+      background: linear-gradient(180deg, rgba(69, 10, 22, 0.72), rgba(27, 5, 9, 0.96));
+      border: 1px solid #9f1239;
+      border-radius: 10px;
+      padding: 20px 18px;
+      margin-bottom: 18px;
+    }
+
+    .titulo-parabens {
+      font-size: clamp(1.4rem, 3.2vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #fde68a;
+      margin-bottom: 14px;
+    }
+
+    .imagem-vitoria-pai {
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto 14px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #f59e0b;
+      background-color: var(--bordo-negro-campo);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+    }
+
+    .imagem-vitoria-pai img {
+      display: block;
+      width: 100%;
+      max-height: 310px;
       object-fit: cover;
     }
 
@@ -659,6 +704,7 @@
 </head>
 <body>
   <canvas id="canvas-neve" aria-hidden="true"></canvas>
+  <canvas id="canvas-serpentinas" aria-hidden="true"></canvas>
 
   <div class="container">
     <div class="topo-controlos">
@@ -757,6 +803,20 @@ REGRAS DO JOGO
 
       <!-- RESUMO FINAL (APENAS ETAPAS 1 A 4, DESBLOQUEADO APÓS CONCLUIR O TRABALHO) -->
       <div id="painel-resumo" class="painel oculto">
+        <div class="painel-vitoria-topo">
+          <h2 class="titulo-parabens">🎉 PARABÉNS! CONCLUÍSTE TODA A TAREFA! 🎅</h2>
+          <div class="imagem-vitoria-pai">
+            <img
+              src="pai.jpg"
+              alt="Celebração com o Pai Natal após concluir o jogo"
+              onerror="this.onerror=null; this.src='https://placehold.co/640x320/1b0509/fde68a?text=pai.jpg+(coloca+o+ficheiro+pai.jpg+na+mesma+pasta)';"
+            />
+          </div>
+          <p style="line-height: 1.5; margin-bottom: 0; color: #fef3c7;">
+            Chegaste ao topo da colina e completaste todas as etapas! Abaixo encontras os quadros de síntese com a matéria essencial a reter.
+          </p>
+        </div>
+
         <h3>Matéria Essencial a Reter (Etapas 1 a 4)</h3>
         <p style="line-height: 1.5; margin-bottom: 16px;">
           Síntese dos conceitos fundamentais estudados ao longo do jogo para consolidares a função quadrática:
@@ -982,23 +1042,23 @@ REGRAS DO JOGO
         perguntas: [
           {
             tipo: "opcao",
-            texto: "1. A partir da equação completa f(x) = -x² + 8x - 12, quais são as coordenadas inteiras (h, k) da Casa do Pai Natal?",
-            opcoes: [
-              "(4; 4)",
-              "(-4; 4)",
-              "(4; -12)"
-            ],
-            correta: 0
-          },
-          {
-            tipo: "opcao",
-            texto: "2. Qual é a expressão da colina na forma canónica f(x) = a(x - h)² + k?",
+            texto: "1. Qual é a expressão da colina na forma canónica f(x) = a(x - h)² + k?",
             opcoes: [
               "f(x) = -(x + 4)² + 4",
               "f(x) = -(x - 4)² + 4",
               "f(x) = (x - 4)² - 12"
             ],
             correta: 1
+          },
+          {
+            tipo: "opcao",
+            texto: "2. A partir da equação completa f(x) = -x² + 8x - 12, quais são as coordenadas inteiras (h, k) da Casa do Pai Natal?",
+            opcoes: [
+              "(4; 4)",
+              "(-4; 4)",
+              "(4; -12)"
+            ],
+            correta: 0
           },
           {
             tipo: "opcao",
@@ -1531,6 +1591,7 @@ REGRAS DO JOGO
       fb.classList.add("oculto");
       const painel = document.getElementById("painel-resumo");
       painel.classList.remove("oculto");
+      lancarSerpentinas();
       painel.scrollIntoView({ behavior: "smooth" });
     }
 
@@ -1782,6 +1843,87 @@ REGRAS DO JOGO
         criarFlocos();
         if (reduzMovimento) desenharQuadroNeve();
       });
+    }
+
+    let serpentinasAtivas = [];
+    let animSerpentinasId = null;
+
+    function lancarSerpentinas() {
+      const canvasSerp = document.getElementById("canvas-serpentinas");
+      if (!canvasSerp) return;
+
+      const reduzMovimento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduzMovimento) return;
+
+      const ctxSerp = canvasSerp.getContext("2d");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const largura = window.innerWidth;
+      const altura = window.innerHeight;
+      canvasSerp.width = Math.max(1, Math.floor(largura * dpr));
+      canvasSerp.height = Math.max(1, Math.floor(altura * dpr));
+      ctxSerp.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cores = ["#fde047", "#fb7185", "#4ade80", "#38bdf8", "#f97316", "#e879f9"];
+      serpentinasAtivas = Array.from({ length: 85 }, () => ({
+        x: Math.random() * largura,
+        y: -20 - Math.random() * altura * 0.6,
+        comp: 18 + Math.random() * 24,
+        larg: 4 + Math.random() * 4,
+        velY: 2.2 + Math.random() * 3.2,
+        velX: -1.2 + Math.random() * 2.4,
+        fase: Math.random() * Math.PI * 2,
+        velFase: 0.06 + Math.random() * 0.08,
+        cor: cores[Math.floor(Math.random() * cores.length)],
+        vida: 1
+      }));
+
+      if (animSerpentinasId) {
+        cancelAnimationFrame(animSerpentinasId);
+      }
+
+      function passoSerpentinas() {
+        ctxSerp.clearRect(0, 0, largura, altura);
+        let restam = 0;
+
+        for (const s of serpentinasAtivas) {
+          s.y += s.velY;
+          s.fase += s.velFase;
+          s.x += s.velX + Math.sin(s.fase) * 1.4;
+
+          if (s.y > altura * 0.72) {
+            s.vida -= 0.025;
+          }
+
+          if (s.vida > 0 && s.y < altura + 40) {
+            restam += 1;
+            ctxSerp.save();
+            ctxSerp.globalAlpha = Math.max(0, s.vida);
+            ctxSerp.strokeStyle = s.cor;
+            ctxSerp.lineWidth = s.larg;
+            ctxSerp.lineCap = "round";
+            ctxSerp.beginPath();
+            const ondas = 4;
+            for (let i = 0; i <= ondas; i++) {
+              const t = i / ondas;
+              const sx = s.x + Math.sin(s.fase + t * 3.5) * 6;
+              const sy = s.y + t * s.comp;
+              if (i === 0) ctxSerp.moveTo(sx, sy);
+              else ctxSerp.lineTo(sx, sy);
+            }
+            ctxSerp.stroke();
+            ctxSerp.restore();
+          }
+        }
+
+        if (restam > 0) {
+          animSerpentinasId = requestAnimationFrame(passoSerpentinas);
+        } else {
+          ctxSerp.clearRect(0, 0, largura, altura);
+          animSerpentinasId = null;
+        }
+      }
+
+      passoSerpentinas();
     }
 
     ["a", "h", "k"].forEach((chave) => {
