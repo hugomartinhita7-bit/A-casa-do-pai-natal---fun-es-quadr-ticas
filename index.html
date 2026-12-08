@@ -33,14 +33,6 @@
       margin: 0 auto;
     }
 
-    .topo-sistema {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
     .painel {
       background-color: var(--bordo-negro-painel);
       border: 1px solid var(--borda-bordo);
@@ -90,11 +82,6 @@
 
     button:hover {
       background-color: var(--cinza-hover);
-    }
-
-    .btn-prof {
-      padding: 8px 14px;
-      font-size: 13px;
     }
 
     .navegacao-etapas {
@@ -288,82 +275,13 @@
       white-space: pre-line;
     }
 
-    /* Janela do Modo Professor sem bloquear a navegação de fundo */
-    .modal-professor {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.82);
-      z-index: 999;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 24px 16px;
-      overflow-y: auto;
-    }
-
-    .modal-professor-caixa {
-      width: 100%;
-      max-width: 920px;
-      background-color: var(--bordo-negro-painel);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 8px;
-      padding: 22px;
-      margin-top: 12px;
-    }
-
-    .prof-cabecalho {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .prof-etapa {
-      background-color: var(--bordo-negro-campo);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 6px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-
-    .prof-item {
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      line-height: 1.45;
-    }
-
-    .prof-item:last-child {
-      border-bottom: none;
-    }
-
-    .tag-certo {
-      color: var(--verde-certo);
-      font-weight: bold;
-    }
-
-    .tag-pendente {
-      color: #f87171;
-      font-weight: bold;
-    }
-
-    .tag-ref {
-      color: #d4d4d8;
-      font-size: 13px;
-    }
-
     .oculto {
-      display: none !important;
+      display: none;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="topo-sistema">
-      <button id="btn-modo-professor" class="btn-prof" type="button">Modo Professor</button>
-    </div>
-
     <div id="barra-etapas" class="navegacao-etapas"></div>
 
     <!-- ECRÃ DE INTRODUÇÃO -->
@@ -455,23 +373,8 @@ REGRAS DO JOGO
     </section>
   </div>
 
-  <!-- JANELA MODO PROFESSOR -->
-  <div id="modal-professor" class="modal-professor oculto">
-    <div class="modal-professor-caixa">
-      <div class="prof-cabecalho">
-        <div>
-          <h2 style="margin-bottom: 4px;">Modo Professor — Todas as Respostas</h2>
-          <p style="margin: 0; font-size: 14px;">Consulta das respostas armazenadas em todas as etapas.</p>
-        </div>
-        <button id="btn-fechar-professor" type="button">Fechar</button>
-      </div>
-      <div id="conteudo-professor"></div>
-    </div>
-  </div>
-
   <script>
     const STORAGE_KEY = "rumo_topo_cidade_respostas_v1";
-    const PASSE_PROFESSOR = "quadratic";
 
     const etapas = [
       {
@@ -504,8 +407,7 @@ REGRAS DO JOGO
           },
           {
             tipo: "texto",
-            texto: "3. O valor de k altera os intervalos onde a função cresce ou decresce? Justifica a partir do gráfico.",
-            referencia: "Não altera: k desloca a curva na vertical e a monotonia muda na abcissa x = h."
+            texto: "3. O valor de k altera os intervalos onde a função cresce ou decresce? Justifica a partir do gráfico."
           }
         ],
         dica: "Observa no gráfico que o ponto onde a curva deixa de subir e passa a descer (ou vice-versa) tem abcissa x = h. Experimenta variar apenas k e vê se x = h muda."
@@ -520,8 +422,7 @@ REGRAS DO JOGO
         perguntas: [
           {
             tipo: "texto",
-            texto: "1. Em que condições o vértice V(h, k) corresponde a um máximo absoluto? Qual é o valor desse máximo e onde é atingido?",
-            referencia: "Quando a < 0: máximo absoluto igual a k, atingido em x = h."
+            texto: "1. Em que condições o vértice V(h, k) corresponde a um máximo absoluto? Qual é o valor desse máximo e onde é atingido?"
           },
           {
             tipo: "opcao",
@@ -637,8 +538,7 @@ REGRAS DO JOGO
           },
           {
             tipo: "texto",
-            texto: "4. Constrói uma conjetura sobre a relação entre os extremos e a monotonia de uma função quadrática (explicando como o sinal de a e a abcissa h determinam simultaneamente o tipo de extremo e a mudança de monotonia).",
-            referencia: "Se a < 0, há máximo absoluto k em x = h e a função cresce em ]-∞, h] e decresce em [h, +∞[; se a > 0, há mínimo absoluto k em x = h e decresce em ]-∞, h] e cresce em [h, +∞[."
+            texto: "4. Constrói uma conjetura sobre a relação entre os extremos e a monotonia de uma função quadrática (explicando como o sinal de a e a abcissa h determinam simultaneamente o tipo de extremo e a mudança de monotonia)."
           }
         ],
         dica: "Usa h = -b/(2a) e k = f(h) para encontrar as coordenadas do vértice e ajusta a, h e k nos seletores até coincidir com a curva tracejada."
@@ -653,8 +553,7 @@ REGRAS DO JOGO
         perguntas: [
           {
             tipo: "texto",
-            texto: "1. Calcula os zeros A e B da equação -0,5x² + 3x + 3,5 = 0, determina a quantos metros está A de B e conclui qual é a largura total da cidade.",
-            referencia: "Zeros: x = -1 (A) e x = 7 (B). Distância entre A e B: |7 - (-1)| = 8 metros. Largura da cidade: 8 metros."
+            texto: "1. Calcula os zeros A e B da equação -0,5x² + 3x + 3,5 = 0, determina a quantos metros está A de B e conclui qual é a largura total da cidade."
           }
         ],
         dica: "Aplica a fórmula resolvente a -0,5x² + 3x + 3,5 = 0 para obter as abcissas de A e B no eixo Ox; a distância entre eles dá-se subtraindo a menor abcissa à maior."
@@ -989,72 +888,6 @@ REGRAS DO JOGO
       });
     }
 
-    function renderizarPainelProfessor() {
-      persistirNoArmazenamento();
-      const contentor = document.getElementById("conteudo-professor");
-      contentor.innerHTML = "";
-
-      etapas.forEach((et, idxEt) => {
-        const caixa = document.createElement("div");
-        caixa.className = "prof-etapa";
-
-        const h4 = document.createElement("h3");
-        h4.style.marginBottom = "10px";
-        h4.textContent = `${et.nomeCurto} — ${et.titulo}`;
-        caixa.appendChild(h4);
-
-        et.perguntas.forEach((p, idxP) => {
-          const item = document.createElement("div");
-          item.className = "prof-item";
-
-          const tituloP = document.createElement("div");
-          tituloP.style.fontWeight = "bold";
-          tituloP.textContent = p.texto;
-          item.appendChild(tituloP);
-
-          const respDiv = document.createElement("div");
-          respDiv.style.marginTop = "4px";
-
-          if (p.tipo === "opcao") {
-            const esc = estadoRespostas[idxEt][idxP];
-            const textoAluno = esc !== null && esc !== undefined ? p.opcoes[esc] : "(sem escolha)";
-            const certa = esc === p.correta;
-
-            const spanAluno = document.createElement("span");
-            spanAluno.textContent = `Aluno: ${textoAluno} `;
-
-            const spanEstado = document.createElement("span");
-            spanEstado.className = certa ? "tag-certo" : "tag-pendente";
-            spanEstado.textContent = certa ? "[Certo]" : "[Por concluir / Incorreto]";
-
-            const spanSol = document.createElement("div");
-            spanSol.className = "tag-ref";
-            spanSol.textContent = `Solução: ${p.opcoes[p.correta]}`;
-
-            respDiv.appendChild(spanAluno);
-            respDiv.appendChild(spanEstado);
-            respDiv.appendChild(spanSol);
-          } else {
-            const txtAluno = (estadoRespostas[idxEt][idxP] || "").trim() || "(sem resposta escrita)";
-            const spanAluno = document.createElement("div");
-            spanAluno.textContent = `Aluno: ${txtAluno}`;
-
-            const spanRef = document.createElement("div");
-            spanRef.className = "tag-ref";
-            spanRef.textContent = `Orientação: ${p.referencia}`;
-
-            respDiv.appendChild(spanAluno);
-            respDiv.appendChild(spanRef);
-          }
-
-          item.appendChild(respDiv);
-          caixa.appendChild(item);
-        });
-
-        contentor.appendChild(caixa);
-      });
-    }
-
     function mostrarResumo() {
       persistirNoArmazenamento();
       const painel = document.getElementById("painel-resumo");
@@ -1113,31 +946,59 @@ REGRAS DO JOGO
       atualizarPainelAHK();
     }
 
-    document.getElementById("btn-modo-professor").onclick = () => {
-      const senha = window.prompt("Palavra-passe do Modo Professor:");
-      if (senha === null) return;
-      if (senha.trim() === PASSE_PROFESSOR) {
-        renderizarPainelProfessor();
-        document.getElementById("modal-professor").classList.remove("oculto");
-      } else {
-        window.alert("Palavra-passe incorreta.");
-      }
-    };
-
-    document.getElementById("btn-fechar-professor").onclick = () => {
-      document.getElementById("modal-professor").classList.add("oculto");
-    };
-
-    document.getElementById("modal-professor").onclick = (e) => {
-      if (e.target.id === "modal-professor") {
-        document.getElementById("modal-professor").classList.add("oculto");
-      }
-    };
-
     ["a", "h", "k"].forEach(chave => {
       document.getElementById(`slider-${chave}`).oninput = (e) => {
         sincronizarValor(chave, e.target.value);
       };
+      document.getElementById(`num-${chave}`).onchange = (e) => {
+        sincronizarValor(chave, e.target.value);
+      };
+    });
+
+    window.addEventListener("resize", () => {
+      if (indiceAtual >= 0) requestAnimationFrame(desenharGrafico);
+    });
+
+    document.getElementById("btn-iniciar").onclick = () => irParaIndice(0);
+    document.getElementById("btn-anterior").onclick = () => irParaIndice(indiceAtual - 1);
+
+    document.getElementById("btn-dica").onclick = () => {
+      const fb = document.getElementById("lbl-feedback");
+      fb.textContent = `Dica: ${etapas[indiceAtual].dica}`;
+      fb.classList.remove("oculto");
+    };
+
+    document.getElementById("btn-guardar").onclick = () => {
+      persistirNoArmazenamento();
+      const fb = document.getElementById("lbl-feedback");
+      fb.textContent = "Respostas guardadas neste navegador.";
+      fb.classList.remove("oculto");
+    };
+
+    document.getElementById("btn-limpar").onclick = () => {
+      estadoRespostas = criarEstadoVazio();
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      construirPerguntas();
+      const fb = document.getElementById("lbl-feedback");
+      fb.textContent = "Respostas limpas.";
+      fb.classList.remove("oculto");
+    };
+
+    document.getElementById("btn-proxima").onclick = () => {
+      persistirNoArmazenamento();
+      if (indiceAtual < etapas.length - 1) {
+        irParaIndice(indiceAtual + 1);
+      } else {
+        mostrarResumo();
+      }
+    };
+
+    irParaIndice(-1);
+  </script>
+</body>
+</html>
       document.getElementById(`num-${chave}`).onchange = (e) => {
         sincronizarValor(chave, e.target.value);
       };
