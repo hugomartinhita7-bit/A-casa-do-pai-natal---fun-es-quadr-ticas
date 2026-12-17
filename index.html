@@ -4,1972 +4,557 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rumo ao Topo da Cidade — Função Quadrática</title>
+  <!-- Tailwind CSS para layout responsivo e design moderno -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-    :root {
-      --bordo-negro-fundo: #090103;
-      --bordo-negro-painel: #120306;
-      --bordo-negro-campo: #1b0509;
-      --borda-bordo: #3b0d16;
-      --branco: #ffffff;
-      --cinza-hover: #e5e5e5;
-      --verde-certo: #22c55e;
-      --vermelho-erro: #ef4444;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: 'Inter', Arial, Helvetica, sans-serif;
-    }
-
     body {
-      margin: 0;
-      padding: 20px;
-      background-color: var(--bordo-negro-fundo);
-      color: var(--branco);
-      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
     }
-
-    @media (max-width: 640px) {
-      body {
-        padding: 12px;
-      }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #0b1220;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.25);
     }
-
-    /* Camada de neve suave sem bloquear cliques */
-    #canvas-neve {
-      position: fixed;
-      inset: 0;
+    canvas {
+      display: block;
       width: 100%;
       height: 100%;
-      pointer-events: none;
-      z-index: 5;
     }
-
-    /* Camada de serpentinas festivas sem bloquear cliques */
-    #canvas-serpentinas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 20;
-    }
-
-    /* Faixa de luzes de Natal no topo */
-    .faixa-luzes {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 8px 14px 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      pointer-events: none;
-    }
-
-    .lampada-natal {
-      width: 9px;
-      height: 13px;
-      border-radius: 999px;
-      animation: piscarLuz 2.2s ease-in-out infinite alternate;
-    }
-
-    .lampada-natal:nth-child(4n + 1) {
-      background-color: #fde047;
-      box-shadow: 0 0 8px rgba(253, 224, 71, 0.75);
-      animation-delay: 0s;
-    }
-
-    .lampada-natal:nth-child(4n + 2) {
-      background-color: #fb7185;
-      box-shadow: 0 0 8px rgba(251, 113, 133, 0.75);
-      animation-delay: 0.4s;
-    }
-
-    .lampada-natal:nth-child(4n + 3) {
-      background-color: #4ade80;
-      box-shadow: 0 0 8px rgba(74, 222, 128, 0.75);
-      animation-delay: 0.8s;
-    }
-
-    .lampada-natal:nth-child(4n) {
-      background-color: #38bdf8;
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
-      animation-delay: 1.2s;
-    }
-
-    @keyframes piscarLuz {
-      0% { opacity: 0.35; transform: translateY(0); }
-      100% { opacity: 1; transform: translateY(1px); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .lampada-natal {
-        animation: none;
-        opacity: 0.9;
-      }
-    }
-
-    .container {
-      position: relative;
-      z-index: 10;
-      max-width: 1180px;
-      margin: 0 auto;
-    }
-
-    .topo-controlos {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .navegacao-etapas {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      flex: 1 1 auto;
-    }
-
-    .btn-etapa,
-    #btn-iniciar,
-    #btn-anterior,
-    #btn-dica,
-    #btn-proxima,
-    #btn-entrar-professor,
-    #btn-prof-desbloquear-resumo,
-    .btn-fechar-modal {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background-color: #24060c;
-      color: var(--branco);
-      border: 1.5px solid #6e1729;
-      border-radius: 8px;
-      padding: 10px 16px;
-      min-height: 40px;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.2;
-      white-space: nowrap;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
-    }
-
-    .btn-etapa:hover,
-    #btn-anterior:hover,
-    #btn-entrar-professor:hover,
-    #btn-prof-desbloquear-resumo:hover {
-      background-color: #380b14;
-      border-color: #a3223d;
-    }
-
-    #btn-iniciar,
-    #btn-proxima,
-    #btn-prof-desbloquear-resumo {
-      background-color: var(--branco);
-      color: #090103;
-      border-color: var(--branco);
-      padding: 12px 22px;
-      min-height: 44px;
-      font-size: 14px;
-    }
-
-    #btn-iniciar:hover,
-    #btn-proxima:hover,
-    #btn-prof-desbloquear-resumo:hover {
-      background-color: var(--cinza-hover);
-      border-color: var(--cinza-hover);
-    }
-
-    .btn-dica-estilo,
-    #btn-dica {
-      background-color: #2c1d05;
-      color: #fde68a;
-      border-color: #b45309;
-      padding: 12px 20px;
-      min-height: 44px;
-      font-size: 14px;
-    }
-
-    .btn-dica-estilo:hover,
-    #btn-dica:hover {
-      background-color: #422b07;
-      border-color: #f59e0b;
-    }
-
-    #btn-anterior {
-      padding: 12px 20px;
-      min-height: 44px;
-      font-size: 14px;
-    }
-
-    .btn-etapa.ativa {
-      background-color: var(--branco);
-      color: #090103;
-      border-color: var(--branco);
-      outline: 2px solid var(--branco);
-      outline-offset: 2px;
-    }
-
-    .btn-professor {
-      background-color: #26070d;
-      color: #f9a8d4;
-      border: 1.5px solid #831843;
-      border-radius: 8px;
-      padding: 10px 16px;
-      min-height: 40px;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-    }
-
-    .btn-professor {
-      background-color: #26070d;
-      color: #f9a8d4;
-      border: 1px solid #6b1426;
-      border-radius: 6px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .btn-professor:hover {
-      background-color: #380b14;
-      color: var(--branco);
-    }
-
-    .btn-professor.ativo {
-      background-color: #14532d;
-      border-color: #22c55e;
-      color: #bbf7d0;
-    }
-
-    .painel {
-      background-color: var(--bordo-negro-painel);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 10px;
-      padding: 22px;
-      margin-bottom: 18px;
-    }
-
-    @media (max-width: 640px) {
-      .painel {
-        padding: 15px;
-      }
-    }
-
-    h1, h2, h3, p {
-      margin-top: 0;
-      color: var(--branco);
-    }
-
-    /* Título principal centrado e em grande destaque no ecrã inicial */
-    .titulo-principal-jogo {
-      text-align: center;
-      font-size: clamp(1.05rem, 2.15vw, 1.85rem);
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      line-height: 1.2;
-      margin-bottom: 20px;
-      white-space: nowrap;
-    }
-
-    @media (max-width: 768px) {
-      .titulo-principal-jogo {
-        font-size: 1rem;
-        line-height: 1.3;
-        white-space: normal;
-      }
-    }
-
-    .imagem-capa {
-      margin-bottom: 18px;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--borda-bordo);
-      background-color: var(--bordo-negro-campo);
-    }
-
-    .imagem-capa img {
-      display: block;
-      width: 100%;
-      max-height: 340px;
-      object-fit: cover;
-    }
-
-    .painel-vitoria-topo {
-      text-align: center;
-      background: linear-gradient(180deg, rgba(69, 10, 22, 0.72), rgba(27, 5, 9, 0.96));
-      border: 1px solid #9f1239;
-      border-radius: 10px;
-      padding: 20px 18px;
-      margin-bottom: 18px;
-    }
-
-    .titulo-parabens {
-      font-size: clamp(1.4rem, 3.2vw, 2.3rem);
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: #fde68a;
-      margin-bottom: 14px;
-    }
-
-    .imagem-vitoria-pai {
-      max-width: 520px;
-      width: 100%;
-      margin: 0 auto 14px;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 2px solid #f59e0b;
-      background-color: var(--bordo-negro-campo);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
-    }
-
-    .imagem-vitoria-pai img {
-      display: block;
-      width: 100%;
-      max-height: 310px;
-      object-fit: cover;
-    }
-
-    .texto-caixa {
-      background-color: var(--bordo-negro-campo);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 8px;
-      padding: 16px 18px;
-      line-height: 1.6;
-      font-size: 14.5px;
-      white-space: pre-line;
-      margin-bottom: 18px;
-    }
-
-    .barra-progresso-etapa {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background-color: var(--bordo-negro-campo);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      font-size: 13.5px;
-      font-weight: 600;
-    }
-
-    .estado-conclusao-badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .badge-pendente {
-      background-color: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-    }
-
-    .badge-concluido {
-      background-color: rgba(34, 197, 94, 0.16);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.45);
-    }
-
-    .grelha-lado {
-      display: grid;
-      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
-      gap: 18px;
-      align-items: start;
-      margin-bottom: 18px;
-    }
-
-    @media (max-width: 900px) {
-      .grelha-lado {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .seletor-bloco {
-      background-color: var(--bordo-negro-campo);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-    }
-
-    .seletor-topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: bold;
-      margin-bottom: 6px;
-    }
-
-    .input-num {
-      width: 78px;
-      background-color: var(--bordo-negro-painel);
-      color: var(--branco);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 6px;
-      padding: 5px 6px;
-      font-weight: bold;
-      text-align: center;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--branco);
-      cursor: pointer;
-    }
-
-    .equacao-caixa {
-      background-color: var(--bordo-negro-campo);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 8px;
-      padding: 12px;
-      font-family: Consolas, monospace;
-      font-size: 14px;
-      font-weight: bold;
-      text-align: center;
-      margin-bottom: 10px;
-    }
-
-    .alvo-caixa {
-      background-color: var(--bordo-negro-campo);
-      border: 1px dashed #ef4444;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-family: Consolas, monospace;
-      font-size: 13px;
-      text-align: center;
-      color: #fca5a5;
-      margin-bottom: 10px;
-    }
-
-    .certo-caixa {
-      background-color: var(--bordo-negro-campo);
-      border: 1px solid var(--verde-certo);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-      font-weight: bold;
-      text-align: center;
-      color: #86efac;
-    }
-
-    .grafico-painel {
-      background-color: #ffffff;
-      border-radius: 10px;
-      padding: 10px;
-      border: 1px solid var(--borda-bordo);
-    }
-
-    #grafico-canvas {
-      width: 100%;
-      height: 430px;
-      display: block;
-      border-radius: 6px;
-    }
-
-    @media (max-width: 640px) {
-      #grafico-canvas {
-        height: 330px;
-      }
-    }
-
-    .bloco-pergunta {
-      background-color: var(--bordo-negro-campo);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 8px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-
-    .pergunta-texto {
-      display: block;
-      font-weight: bold;
-      line-height: 1.5;
-      margin-bottom: 10px;
-    }
-
-    .linha-select {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    select.caixa-escolha {
-      appearance: none;
-      -webkit-appearance: none;
-      background-color: #242424;
-      color: var(--branco);
-      border: 1px solid #4a4a4a;
-      border-radius: 8px;
-      padding: 10px 38px 10px 14px;
-      font-size: 14px;
-      font-weight: bold;
-      min-width: 270px;
-      max-width: 100%;
-      cursor: pointer;
-      background-image: url("data:image/svg+xml;utf8,<svg fill='%23ffffff' height='20' viewBox='0 0 24 24' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
-      background-repeat: no-repeat;
-      background-position: right 10px center;
-    }
-
-    select.caixa-escolha:focus {
-      outline: 2px solid #737373;
-      outline-offset: 1px;
-    }
-
-    .visto-verde {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      background-color: #16a34a;
-      color: #ffffff;
-      font-size: 17px;
-      font-weight: bold;
-      box-shadow: 0 0 0 1px #4ade80;
-    }
-
-    .aviso-tentar {
-      font-size: 13px;
-      font-weight: bold;
-      color: var(--vermelho-erro);
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 78px;
-      background-color: var(--bordo-negro-painel);
-      color: var(--branco);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 6px;
-      padding: 10px;
-      font-size: 14px;
-      line-height: 1.45;
-      resize: vertical;
-    }
-
-    .acoes {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 18px;
-    }
-
-    .feedback {
-      margin-top: 14px;
-      background-color: var(--bordo-negro-campo);
-      border-left: 4px solid var(--branco);
-      border-radius: 6px;
-      padding: 12px 14px;
-      line-height: 1.5;
-      white-space: pre-line;
-    }
-
-    .grelha-resumo {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-    }
-
     .cartao-materia {
-      background-color: var(--bordo-negro-campo);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 8px;
-      padding: 14px 16px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 1rem;
+      padding: 1.25rem;
+    }
+    .cartao-materia h4 {
+      color: #38bdf8;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      font-size: 1.05rem;
+    }
+    .cartao-materia ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+      color: #e2e8f0;
+      font-size: 0.92rem;
       line-height: 1.55;
     }
-
-    .cartao-materia h4 {
-      margin: 0 0 8px 0;
-      font-size: 15px;
-      color: #fde68a;
+    .cartao-materia li + li {
+      margin-top: 0.45rem;
     }
-
-    .cartao-materia ul {
-      margin: 0;
-      padding-left: 18px;
-    }
-
-    .cartao-materia li {
-      margin-bottom: 6px;
-      font-size: 14px;
-    }
-
-    /* Modal do Modo Professor */
-    .modal-professor-fundo {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.78);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
-    }
-
-    .modal-professor-caixa {
-      width: 100%;
-      max-width: 780px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background-color: var(--bordo-negro-painel);
-      border: 1px solid #7f1d1d;
-      border-radius: 10px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-    }
-
-    .modal-topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .btn-fechar-modal {
-      background-color: #2a080e;
-      color: var(--branco);
-      border: 1px solid var(--borda-bordo);
-      padding: 6px 12px;
-      font-size: 13px;
-    }
-
-    .btn-fechar-modal:hover {
-      background-color: #3d0c15;
-    }
-
-    .input-passe {
-      width: 100%;
-      max-width: 320px;
-      background-color: var(--bordo-negro-campo);
-      color: var(--branco);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 6px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-
-    .prof-secao {
-      background-color: var(--bordo-negro-campo);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 8px;
-      padding: 14px;
-      margin-bottom: 12px;
-      line-height: 1.5;
-    }
-
-    .prof-etapa-bloco {
-      background-color: var(--bordo-negro-painel);
-      border: 1px solid var(--borda-bordo);
-      border-radius: 6px;
-      padding: 10px 12px;
-      margin-top: 10px;
-      font-size: 13px;
-    }
-
-    .erro-passe {
-      color: #fca5a5;
-      font-size: 13px;
-      font-weight: bold;
-      margin-top: 8px;
-    }
-
-    .oculto {
-      display: none !important;
+    /* Estilo personalizado dos seletores */
+    input[type="range"] {
+      accent-color: #38bdf8;
     }
   </style>
 </head>
-<body>
-  <canvas id="canvas-neve" aria-hidden="true"></canvas>
-  <canvas id="canvas-serpentinas" aria-hidden="true"></canvas>
-
-  <div class="container">
-    <div class="topo-controlos">
-      <div id="barra-etapas" class="navegacao-etapas"></div>
-      <button id="btn-modo-professor" class="btn-professor" type="button">Modo Professor</button>
-    </div>
-
-    <!-- ECRÃ DE INTRODUÇÃO -->
-    <section id="ecra-introducao" class="painel">
-      <h1 class="titulo-principal-jogo">🎅 RUMO AO TOPO DA CIDADE DE NATAL • FUNÇÃO QUADRÁTICA</h1>
-
-      <div class="imagem-capa">
-        <img
-          src="u.jpg"
-          alt="Casa do Pai Natal no topo da colina nevada"
-          onerror="this.onerror=null; this.src='https://placehold.co/840x320/1b0509/ffffff?text=u.jpg+(coloca+o+ficheiro+u.jpg+na+mesma+pasta)';"
-        />
+<body class="p-3 sm:p-6">
+  <!-- Contentor principal -->
+  <div class="max-w-6xl mx-auto">
+    <!-- Cabeçalho -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-900/80 border border-slate-700/70 rounded-2xl p-4 sm:p-5 mb-6 shadow-xl backdrop-blur">
+      <div>
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-300 bg-sky-500/10 border border-sky-400/30 rounded-full px-3 py-1 mb-2">
+          🎄 Matemática A • 10.º Ano
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-white">Rumo ao Topo da Cidade</h1>
+        <p class="text-sm text-slate-300">Explora a função quadrática <span class="font-mono text-sky-300">f(x) = a(x − h)² + k</span> e ajuda o Pai Natal!</p>
       </div>
-
-      <div class="texto-caixa">HISTÓRIA: À PROCURA DA CASA DO PAI NATAL
-Na véspera de Natal, a colina nevada da cidade está coberta por um manto branco e o perfil do terreno segue uma curva parabólica dada por:
-f(x) = <i>a</i>(x - <i>h</i>)² + <i>k</i>  ou  f(x) = <i>a</i>x² + bx + c, com <i>a</i> ≠ 0.
-
-As luzes festivas estão desligadas e o mapa do trenó precisa de ser calibrado. A lenda local diz que a Casa do Pai Natal fica exatamente no ponto mais alto da cidade — o vértice máximo da curva — e que os limites da cidade correspondem aos zeros onde a colina toca o solo. Ao longo das etapas, vais explorar a monotonia, os extremos, a fórmula resolvente e a relação entre a equação completa e a forma canónica até localizares a casa e medires a largura da cidade.
-
-REGRAS DO JOGO
-1. O jogo tem 5 etapas: 3 de exploração (monotonia, extremos e fórmula resolvente) e 2 de desafio final.
-2. Em qualquer etapa, altera <i>a</i>, <i>h</i> e <i>k</i> nos seletores ao lado e observa a curva no gráfico.
-3. Nas perguntas de opções, escolhe na caixa de seleção; nas perguntas de escrita, regista o teu raciocínio ou conjetura.
-4. Podes navegar livremente entre a Introdução e qualquer etapa, mas o resumo final só abre quando o trabalho estiver concluído.
-5. Usa "Dica" sempre que precisares de orientação.</div>
-
-      <div style="text-align: right;">
-        <button id="btn-iniciar" type="button">Iniciar Jogo →</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-modo-prof" class="px-4 py-2 text-sm font-semibold rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 transition">
+          👩‍🏫 Modo Professor
+        </button>
+        <button id="btn-resumo" class="px-4 py-2 text-sm font-semibold rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 transition">
+          📚 Quadros Síntese
+        </button>
       </div>
-    </section>
+    </header>
 
-    <!-- ECRÃS DAS ETAPAS -->
-    <section id="ecra-jogo" class="oculto">
-      <div class="painel">
-        <h2 id="lbl-progresso" style="margin-bottom: 6px;"></h2>
-        <h3 id="lbl-titulo" style="margin-bottom: 8px;"></h3>
-        <p id="lbl-cenario" style="line-height: 1.5; margin-bottom: 14px;"></p>
+    <!-- Barra de navegação das etapas -->
+    <nav class="flex flex-wrap gap-2 mb-6" aria-label="Etapas do jogo">
+      <button data-etapa="1" class="tab-etapa px-4 py-2 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950 shadow transition">1. Monotonia</button>
+      <button data-etapa="2" class="tab-etapa px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">2. Extremos</button>
+      <button data-etapa="3" class="tab-etapa px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">3. Fórmula Resolvente</button>
+      <button data-etapa="4" class="tab-etapa px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">4. Desafio I: Casa do Pai Natal</button>
+      <button data-etapa="5" class="tab-etapa px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">5. Desafio II: Largura da Cidade</button>
+    </nav>
 
-        <div class="barra-progresso-etapa">
-          <span id="lbl-progresso-global">Progresso total: 0/5 etapas concluídas</span>
-          <span id="badge-etapa-estado" class="estado-conclusao-badge badge-pendente">Etapa por concluir</span>
+    <!-- Mensagem de feedback global (sem alert()) -->
+    <div id="feedback-box" class="hidden mb-5 rounded-xl px-4 py-3 text-sm font-medium border"></div>
+
+    <!-- Área principal: Gráfico à esquerda, Perguntas à direita -->
+    <main id="area-jogo" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Painel Gráfico -->
+      <section class="lg:col-span-6 bg-slate-900/80 border border-slate-700/70 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-bold text-white">Plano Cartesiano Interativo</h2>
+          <span id="expressao-atual" class="font-mono text-xs sm:text-sm bg-slate-800 text-sky-300 px-3 py-1.5 rounded-lg border border-slate-700">
+            f(x) = -1(x - 2)² + 4
+          </span>
         </div>
 
-        <div class="grelha-lado">
+        <div class="canvas-container">
+          <canvas id="grafico-canvas"></canvas>
+        </div>
+
+        <!-- Seletores a, h, k -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-800/70 rounded-xl p-3 border border-slate-700/60">
           <div>
-            <div class="seletor-bloco">
-              <div class="seletor-topo">
-                <label for="slider-a"><i>a</i></label>
-                <input id="num-a" class="input-num" type="number" step="0.25" value="-0.5" />
-              </div>
-              <input id="slider-a" type="range" min="-3" max="3" step="0.25" value="-0.5" />
-            </div>
-
-            <div class="seletor-bloco">
-              <div class="seletor-topo">
-                <label for="slider-h"><i>h</i></label>
-                <input id="num-h" class="input-num" type="number" step="0.5" value="2" />
-              </div>
-              <input id="slider-h" type="range" min="-6" max="6" step="0.5" value="2" />
-            </div>
-
-            <div class="seletor-bloco">
-              <div class="seletor-topo">
-                <label for="slider-k"><i>k</i></label>
-                <input id="num-k" class="input-num" type="number" step="0.5" value="5" />
-              </div>
-              <input id="slider-k" type="range" min="-6" max="10" step="0.5" value="5" />
-            </div>
-
-            <div id="equacao-atual" class="equacao-caixa"></div>
-            <div id="equacao-alvo-box" class="alvo-caixa oculto"></div>
-            <div id="estado-ahk-box" class="certo-caixa oculto"></div>
+            <label class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+              <span>Parâmetro a</span>
+              <span id="val-a" class="text-sky-300 font-mono">-1</span>
+            </label>
+            <input id="slider-a" type="range" min="-2" max="2" step="0.5" value="-1" class="w-full" />
           </div>
-
-          <div class="grafico-painel">
-            <canvas id="grafico-canvas"></canvas>
+          <div>
+            <label class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+              <span>Parâmetro h</span>
+              <span id="val-h" class="text-sky-300 font-mono">2</span>
+            </label>
+            <input id="slider-h" type="range" min="-5" max="8" step="0.5" value="2" class="w-full" />
+          </div>
+          <div>
+            <label class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+              <span>Parâmetro k</span>
+              <span id="val-k" class="text-sky-300 font-mono">4</span>
+            </label>
+            <input id="slider-k" type="range" min="-4" max="8" step="0.5" value="4" class="w-full" />
           </div>
         </div>
 
-        <div id="bloco-perguntas"></div>
-
-        <div class="acoes">
-          <button id="btn-anterior" class="btn-secundario" type="button">← Anterior</button>
-          <button id="btn-dica" class="btn-dica-estilo" type="button">💡 Dica</button>
-          <button id="btn-proxima" type="button">Próxima →</button>
+        <!-- Legenda rápida do vértice e zeros -->
+        <div class="flex flex-wrap gap-2 text-xs text-slate-300">
+          <span class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">Vértice: <strong id="info-vertice" class="text-amber-300">V(2, 4)</strong></span>
+          <span class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">Contradomínio: <strong id="info-contradominio" class="text-emerald-300">]−∞, 4]</strong></span>
+          <span class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">Zeros: <strong id="info-zeros" class="text-rose-300">x = 0 e x = 4</strong></span>
         </div>
+      </section>
 
-        <div id="lbl-feedback" class="feedback oculto"></div>
+      <!-- Painel da Etapa -->
+      <section id="painel-etapa" class="lg:col-span-6 bg-slate-900/80 border border-slate-700/70 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4">
+        <!-- Conteúdo dinâmico injetado por JavaScript -->
+      </section>
+    </main>
+
+    <!-- Painel de Quadros Síntese (inicialmente oculto) -->
+    <section id="painel-resumo" class="hidden mt-6 bg-slate-900/85 border border-slate-700/70 rounded-2xl p-5 sm:p-6 shadow-xl">
+      <div class="flex items-center justify-between gap-2 mb-5">
+        <h2 class="text-xl font-extrabold text-white">📚 Quadros Síntese — Função Quadrática</h2>
+        <button id="btn-fechar-resumo" class="px-3 py-1.5 text-sm font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Voltar ao Jogo</button>
       </div>
-
-      <!-- RESUMO FINAL (APENAS ETAPAS 1 A 4, DESBLOQUEADO APÓS CONCLUIR O TRABALHO) -->
-      <div id="painel-resumo" class="painel oculto">
-        <div class="painel-vitoria-topo">
-          <h2 class="titulo-parabens">🎉 PARABÉNS! CONCLUÍSTE TODA A TAREFA! 🎅</h2>
-          <div class="imagem-vitoria-pai">
-            <img
-              src="pai.jpg"
-              alt="Celebração com o Pai Natal após concluir o jogo"
-              onerror="this.onerror=null; this.src='https://placehold.co/640x320/1b0509/fde68a?text=pai.jpg+(coloca+o+ficheiro+pai.jpg+na+mesma+pasta)';"
-            />
-          </div>
-          <p style="line-height: 1.5; margin-bottom: 0; color: #fef3c7;">
-            Chegaste ao topo da colina e completaste todas as etapas! Abaixo encontras os quadros de síntese com a matéria essencial a reter.
-          </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 grelha-resumo">
+        <div class="cartao-materia">
+          <h4>Forma Canónica e Vértice</h4>
+          <ul>
+            <li><strong>Expressão:</strong> <i>f(x) = a(x − h)² + k</i> (com <i>a ≠ 0</i>).</li>
+            <li><strong>Vértice:</strong> <i>V(h, k)</i>. Atenção ao sinal trocado de <i>h</i> dentro dos parênteses!</li>
+            <li><strong>Concavidade:</strong> virada para cima se <i>a &gt; 0</i>; virada para baixo se <i>a &lt; 0</i>.</li>
+          </ul>
         </div>
-
-        <h3>Matéria Essencial a Reter (Etapas 1 a 4)</h3>
-        <p style="line-height: 1.5; margin-bottom: 16px;">
-          Síntese dos conceitos fundamentais estudados ao longo do jogo para consolidares a função quadrática:
-        </p>
-
-        <div class="grelha-resumo">
-          <div class="cartao-materia">
-            <h4>Etapa 1 — Monotonia</h4>
-            <ul>
-              <li>A mudança de monotonia ocorre sempre na abcissa do vértice, <i>x</i> = <i>h</i>.</li>
-              <li>Se <i>a</i> &lt; 0: crescente em ]-∞, <i>h</i>] e decrescente em [<i>h</i>, +∞[.</li>
-              <li>Se <i>a</i> &gt; 0: decrescente em ]-∞, <i>h</i>] e crescente em [<i>h</i>, +∞[.</li>
-              <li>Alterar <i>k</i> desloca a curva na vertical, mas não altera os intervalos de monotonia.</li>
-            </ul>
-          </div>
-
-          <div class="cartao-materia">
-            <h4>Etapa 2 — Extremos e Contradomínio</h4>
-            <ul>
-              <li>O vértice é V(<i>h</i>, <i>k</i>).</li>
-              <li>Se <i>a</i> &lt; 0: existe máximo absoluto igual a <i>k</i>, atingido em <i>x</i> = <i>h</i>, e D'<sub><i>f</i></sub> = ]-∞, <i>k</i>].</li>
-              <li>Se <i>a</i> &gt; 0: existe mínimo absoluto igual a <i>k</i>, atingido em <i>x</i> = <i>h</i>, e D'<sub><i>f</i></sub> = [<i>k</i>, +∞[.</li>
-            </ul>
-          </div>
-
-          <div class="cartao-materia">
-            <h4>Etapa 3 — Fórmula Resolvente e Parábola</h4>
-            <ul>
-              <li>Na equação <i>a</i>x² + bx + c = 0, o binómio discriminante Δ = b² - 4<i>a</i>c determina o número de zeros reais (Δ &gt; 0: dois zeros distintos; Δ = 0: um zero duplo; Δ &lt; 0: nenhum zero real).</li>
-              <li>A fórmula resolvente <i>x</i> = (-b ± √Δ) / (2<i>a</i>) permite calcular os zeros da função.</li>
-              <li>A mesma parábola pode ser escrita na forma completa ou na forma canónica <i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> - <i>h</i>)² + <i>k</i>.</li>
-            </ul>
-          </div>
-
-          <div class="cartao-materia">
-            <h4>Etapa 4 — Equação Completa e Forma Canónica</h4>
-            <ul>
-              <li>A partir de <i>a</i>x² + bx + c, obtém-se <i>h</i> = -b / (2<i>a</i>) e <i>k</i> = <i>f</i>(<i>h</i>).</li>
-              <li>A forma canónica <i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> - <i>h</i>)² + <i>k</i> evidencia diretamente o vértice V(<i>h</i>, <i>k</i>) e a abertura dada por <i>a</i>.</li>
-              <li>O sinal de <i>a</i> e o valor de <i>h</i> determinam em conjunto o tipo de extremo e os intervalos de crescimento e decrescimento.</li>
-            </ul>
-          </div>
+        <div class="cartao-materia">
+          <h4>Monotonia e Extremos</h4>
+          <ul>
+            <li>Se <strong>a &lt; 0</strong>: cresce em ]−∞, <i>h</i>], decresce em [<i>h</i>, +∞[ e tem <strong>máximo absoluto</strong> igual a <i>k</i>.</li>
+            <li>Se <strong>a &gt; 0</strong>: decresce em ]−∞, <i>h</i>], cresce em [<i>h</i>, +∞[ e tem <strong>mínimo absoluto</strong> igual a <i>k</i>.</li>
+            <li>O parâmetro <i>k</i> provoca uma translação vertical e não altera os intervalos de monotonia.</li>
+          </ul>
+        </div>
+        <div class="cartao-materia">
+          <h4>Zeros e Fórmula Resolvente</h4>
+          <ul>
+            <li>Para <i>f(x) = ax² + bx + c</i>, usa-se o discriminante <strong>Δ = b² − 4ac</strong>.</li>
+            <li><strong>Δ &gt; 0:</strong> 2 zeros reais distintos; <strong>Δ = 0:</strong> 1 zero real duplo; <strong>Δ &lt; 0:</strong> sem zeros reais.</li>
+            <li>Os zeros correspondem às abcissas onde a parábola corta o eixo <i>Ox</i> (isto é, <i>f(x) = 0</i>).</li>
+          </ul>
+        </div>
+        <div class="cartao-materia">
+          <h4>Propriedades — Injetividade e Sobrejetividade</h4>
+          <ul>
+            <li><strong>Injetiva (objetos diferentes → imagens diferentes):</strong> A função quadrática <strong>não é injetiva</strong> em ℝ porque existem valores diferentes de <i>x</i> com a mesma imagem <i>y</i> (ex.: no desafio, os dois zeros têm a mesma imagem: <i>f</i>(2) = <i>f</i>(6) = 0).</li>
+            <li><strong>Sobrejetiva (conjunto imagem = conjunto de chegada):</strong> A função quadrática <strong>não é sobrejetiva</strong> de ℝ em ℝ porque o conjunto imagem <i>I(f)</i> não cobre todos os números reais — nunca passa acima do máximo (<i>k</i>) se <i>a</i> &lt; 0 (ex.: <i>I(f)</i> = ]−∞, 4]), nem abaixo do mínimo (<i>k</i>) se <i>a</i> &gt; 0.</li>
+          </ul>
         </div>
       </div>
     </section>
-  </div>
 
-  <!-- MODAL DO MODO PROFESSOR -->
-  <div id="modal-professor" class="modal-professor-fundo oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-professor">
-    <div class="modal-professor-caixa">
-      <div class="modal-topo">
-        <h3 id="titulo-modal-professor" style="margin: 0;">Modo Professor</h3>
-        <button id="btn-fechar-professor" class="btn-fechar-modal" type="button">Fechar</button>
-      </div>
-
-      <div id="prof-ecra-login">
-        <p style="line-height: 1.5; margin-bottom: 12px;">
-          Introduz a palavra-passe de professor para consultar o progresso do aluno, respostas, soluções de referência e desbloquear o resumo.
-        </p>
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-          <input id="input-passe-professor" class="input-passe" type="password" placeholder="Palavra-passe" autocomplete="off" />
-          <button id="btn-entrar-professor" type="button">Entrar</button>
+    <!-- Modal Modo Professor -->
+    <div id="modal-prof" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-bold text-amber-300">👩‍🏫 Modo Professor — Notas de Referência</h3>
+          <button id="btn-fechar-prof" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
         </div>
-        <div id="erro-passe-professor" class="erro-passe oculto">Palavra-passe incorreta. Tenta novamente.</div>
+        <div id="prof-login">
+          <p class="text-sm text-slate-300 mb-3">Introduz a palavra-passe docente (sugestão: <code class="text-amber-300">quadratic</code>):</p>
+          <input id="input-pass-prof" type="password" placeholder="Palavra-passe" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm mb-3 focus:outline-none focus:border-amber-400" />
+          <button id="btn-entrar-prof" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">Entrar</button>
+        </div>
+        <div id="prof-conteudo" class="hidden space-y-3 text-sm text-slate-200 max-h-80 overflow-y-auto pr-1">
+          <p><strong>Etapa 1 (Monotonia):</strong> Para <i>a &lt; 0</i>, cresce em ]−∞, <i>h</i>] e decresce em [<i>h</i>, +∞[. Variar <i>k</i> apenas translada na vertical.</p>
+          <p><strong>Etapa 2 (Extremos):</strong> <i>a &lt; 0</i> → máximo <i>k</i> em <i>x = h</i>, D′<sub>f</sub> = ]−∞, <i>k</i>]. <i>a &gt; 0</i> → mínimo <i>k</i> em <i>x = h</i>, D′<sub>f</sub> = [<i>k</i>, +∞[.</p>
+          <p><strong>Etapa 3 (Fórmula Resolvente):</strong> −0,5<i>x</i>² + 3<i>x</i> − 2,5 = 0 → Δ = 4, zeros <i>x</i> = 1 e <i>x</i> = 5. Forma canónica: <i>a</i> = −0,5, <i>h</i> = 3, <i>k</i> = 2.</p>
+          <p><strong>Etapa 4 (Desafio I — Casa do Pai Natal):</strong> Vértice (5; 4,5), forma canónica −0,5(<i>x</i> − 5)² + 4,5, máximo 4,5. <br/><span class="text-amber-200">5.ª pergunta (Injetiva/Sobrejetiva):</span> Não é injetiva (ex.: existem dois valores de <i>x</i> com a mesma imagem) e não é sobrejetiva em ℝ (o conjunto imagem ]−∞; 4,5] não cobre todo o conjunto ℝ).</p>
+          <p><strong>Etapa 5 (Desafio II — Largura da Cidade):</strong> Zeros <i>x</i><sub>A</sub> = 2 e <i>x</i><sub>B</sub> = 8. Largura = |8 − 2| = 6 km.</p>
+        </div>
       </div>
-
-      <div id="prof-ecra-painel" class="oculto"></div>
     </div>
   </div>
 
   <script>
-    const PALAVRA_PASSE_PROFESSOR = "quadratic";
-    let professorAutenticado = false;
-    let resumoDesbloqueadoPeloProfessor = false;
+    // Estado global do jogo
+    let etapaAtual = 1;
+    let a = -1, h = 2, k = 4;
+    const respostasAbertas = {
+      e1_k: '',
+      e4_conjetura: '',
+      e4_inj_sobrej: ''
+    };
 
-    function aplicarItalicoCoeficientes(texto) {
-      return texto.replace(/(^|[^A-Za-zÀ-ÿ_])([ahk])(?=$|[^A-Za-zÀ-ÿ_])/g, "$1<i>$2</i>");
-    }
+    const canvas = document.getElementById('grafico-canvas');
+    const ctx = canvas.getContext('2d');
+    const sliderA = document.getElementById('slider-a');
+    const sliderH = document.getElementById('slider-h');
+    const sliderK = document.getElementById('slider-k');
+    const feedbackBox = document.getElementById('feedback-box');
 
-    function escaparHtml(texto) {
-      return String(texto)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    const etapas = [
-      {
-        nomeCurto: "1. Monotonia",
-        titulo: "Crescimento e Decrescimento da Curva",
-        cenario: "Altera a, h e k e observa no gráfico em que intervalos a função f(x) = a(x - h)² + k é crescente ou decrescente.",
-        def: { a: -0.5, h: 2, k: 5 },
-        alvo: null,
-        objetivoSecreto: null,
-        mostrarCasaNoVertice: false,
-        destacarZerosAB: false,
-        perguntas: [
-          {
-            tipo: "opcao",
-            texto: "1. Quando a < 0, em que intervalos a função é crescente e decrescente?",
-            opcoes: [
-              "Crescente em ]-∞, h] e decrescente em [h, +∞[",
-              "Decrescente em ]-∞, h] e crescente em [h, +∞[",
-              "Crescente em ]-∞, k] e decrescente em [k, +∞["
-            ],
-            correta: 0
-          },
-          {
-            tipo: "opcao",
-            texto: "2. Se mudares h de 2 para -3 (mantendo a < 0), como ficam os intervalos de monotonia?",
-            opcoes: [
-              "Crescente em ]-∞, 2] e decrescente em [2, +∞[",
-              "Crescente em ]-∞, -3] e decrescente em [-3, +∞[",
-              "Decrescente em ]-∞, -3] e crescente em [-3, +∞["
-            ],
-            correta: 1
-          },
-          {
-            tipo: "texto",
-            texto: "3. O valor de k altera os intervalos onde a função cresce ou decresce? Justifica a partir do gráfico."
-          }
-        ],
-        dica: "Observa no gráfico que o ponto onde a curva deixa de subir e passa a descer (ou vice-versa) tem abcissa x = h. Experimenta variar apenas k e vê se x = h muda.",
-        solucaoReferencia: "Para a < 0, a função é crescente em ]-∞, h] e decrescente em [h, +∞[ (com h = -3, passa a ]-∞, -3] e [-3, +∞[). Variar k apenas desloca verticalmente a curva, mantendo a abcissa x = h."
-      },
-      {
-        nomeCurto: "2. Extremos",
-        titulo: "Máximos e Mínimos da Função Quadrática",
-        cenario: "Explora o vértice V = (h, k) no gráfico para perceber quando existe máximo absoluto ou mínimo absoluto e qual é o seu valor.",
-        def: { a: -1, h: 1, k: 4 },
-        alvo: null,
-        objetivoSecreto: null,
-        mostrarCasaNoVertice: false,
-        destacarZerosAB: false,
-        perguntas: [
-          {
-            tipo: "texto",
-            texto: "1. Em que condições o vértice V(h, k) corresponde a um máximo absoluto? Qual é o valor desse máximo e onde é atingido?"
-          },
-          {
-            tipo: "opcao",
-            texto: "2. Quando existe mínimo absoluto em vez de máximo absoluto?",
-            opcoes: [
-              "Quando a > 0 (o mínimo absoluto é k, atingido em x = h)",
-              "Quando a < 0 (o mínimo absoluto é k, atingido em x = h)",
-              "Quando k > 0 (independentemente do sinal de a)"
-            ],
-            correta: 0
-          },
-          {
-            tipo: "opcao",
-            texto: "3. Qual é o contradomínio da função quando a < 0 e quando a > 0?",
-            opcoes: [
-              "Para a < 0: [k, +∞[  |  Para a > 0: ]-∞, k]",
-              "Para a < 0: ]-∞, h]  |  Para a > 0: [h, +∞[",
-              "Para a < 0: ]-∞, k]  |  Para a > 0: [k, +∞["
-            ],
-            correta: 2
-          }
-        ],
-        dica: "Testa um valor negativo e um valor positivo para a e observa se o ponto V(h, k) fica no topo da curva (máximo) ou no fundo (mínimo).",
-        solucaoReferencia: "Quando a < 0, V(h, k) é máximo absoluto, com valor k atingido em x = h, e D'f = ]-∞, k]. Quando a > 0, há mínimo absoluto k em x = h e D'f = [k, +∞[."
-      },
-      {
-        nomeCurto: "3. Fórmula Resolvente",
-        titulo: "Fórmula Resolvente, Zeros e Parábola Original",
-        cenario: "No gráfico já está desenhada a tracejado a parábola original dada pela equação completa g(x) = -x² + 6x - 5. Usa os seletores a, h e k para sobrepor a curva azul à parábola original e resolve as questões.",
-        def: { a: 1, h: -2, k: 1 },
-        alvo: {
-          a: -1,
-          h: 3,
-          k: 4,
-          texto: "Parábola original: g(x) = -x² + 6x - 5"
-        },
-        objetivoSecreto: null,
-        mostrarCasaNoVertice: false,
-        destacarZerosAB: false,
-        perguntas: [
-          {
-            tipo: "opcao",
-            texto: "1. Na fórmula resolvente, o binómio discriminante Δ = b² - 4ac indica quantos zeros reais a função tem. O que acontece consoante o sinal de Δ?",
-            opcoes: [
-              "Δ > 0: 2 zeros distintos; Δ = 0: 1 zero duplo; Δ < 0: não tem zeros reais",
-              "Δ > 0: não tem zeros reais; Δ = 0: 2 zeros; Δ < 0: 1 zero",
-              "Δ > 0: 1 zero; Δ = 0: não tem zeros; Δ < 0: 2 zeros distintos"
-            ],
-            correta: 0
-          },
-          {
-            tipo: "opcao",
-            texto: "2. Através da resolução da equação através do uso da fórmula resolvente, quais são os zeros de g(x) = -x² + 6x - 5?",
-            opcoes: [
-              "x = -1 e x = -5",
-              "x = 1 e x = 5",
-              "x = 2 e x = 3"
-            ],
-            correta: 1
-          },
-          {
-            tipo: "opcao",
-            texto: "3. Que valores inteiros de a, h e k sobrepõem a curva f(x) = a(x - h)² + k à parábola original g(x) = -x² + 6x - 5?",
-            opcoes: [
-              "a = -1, h = 3 e k = 4",
-              "a = -1, h = -3 e k = -5",
-              "a = 1, h = 3 e k = 4"
-            ],
-            correta: 0
-          }
-        ],
-        dica: "Substitui a = -1, b = 6 e c = -5 em Δ = b² - 4ac e depois na fórmula resolvente. No gráfico, os dois zeros são positivos e o vértice fica a meio caminho entre eles.",
-        solucaoReferencia: "Δ = 6² - 4(-1)(-5) = 36 - 20 = 16 > 0, logo há dois zeros positivos distintos: x = 1 e x = 5. A forma canónica correspondente é g(x) = -(x - 3)² + 4 (a = -1, h = 3, k = 4)."
-      },
-      {
-        nomeCurto: "4. Desafio: Casa do Pai Natal",
-        titulo: "Desafio Final I — Encontrar a Casa pela Equação Completa",
-        cenario: "O perfil da colina onde está a Casa do Pai Natal segue a equação completa f(x) = -x² + 8x - 12 (em quilómetros). Altera a, h e k desde a curva azul inicial até colocares a Casa do Pai Natal no vértice correto e resolve as questões.",
-        def: { a: 2, h: -4, k: -3 },
-        alvo: null,
-        objetivoSecreto: { a: -1, h: 4, k: 4 },
-        mostrarCasaNoVertice: true,
-        destacarZerosAB: false,
-        perguntas: [
-          {
-            tipo: "opcao",
-            texto: "1. Qual é a expressão da colina na forma canónica f(x) = a(x - h)² + k?",
-            opcoes: [
-              "f(x) = -(x + 4)² + 4",
-              "f(x) = -(x - 4)² + 4",
-              "f(x) = (x - 4)² - 12"
-            ],
-            correta: 1
-          },
-          {
-            tipo: "opcao",
-            texto: "2. A partir da equação completa f(x) = -x² + 8x - 12, quais são as coordenadas inteiras (h, k) da Casa do Pai Natal?",
-            opcoes: [
-              "(4; 4)",
-              "(-4; 4)",
-              "(4; -12)"
-            ],
-            correta: 0
-          },
-          {
-            tipo: "opcao",
-            texto: "3. Qual é o extremo absoluto e a monotonia da colina da Casa do Pai Natal?",
-            opcoes: [
-              "Mínimo absoluto 4 em x = 4; decrescente em ]-∞, 4] e crescente em [4, +∞[",
-              "Máximo absoluto 8 em x = 4; crescente em ]-∞, 4] e decrescente em [4, +∞[",
-              "Máximo absoluto 4 em x = 4; crescente em ]-∞, 4] e decrescente em [4, +∞["
-            ],
-            correta: 2
-          },
-          {
-            tipo: "texto",
-            texto: "4. Constrói uma conjetura sobre a relação entre os extremos e a monotonia de uma função quadrática (explicando como o sinal de a e a abcissa h determinam simultaneamente o tipo de extremo e a mudança de monotonia)."
-          }
-        ],
-        dica: "Usa h = -b/(2a) e k = f(h) para encontrar as coordenadas do vértice e ajusta a, h e k nos seletores para a = -1, h = 4 e k = 4.",
-        solucaoReferencia: "Vértice em (4; 4), forma canónica f(x) = -(x - 4)² + 4, máximo absoluto 4 em x = 4, crescente em ]-∞, 4] e decrescente em [4, +∞[."
-      },
-      {
-        nomeCurto: "5. Desafio: Largura da Cidade",
-        titulo: "Desafio Final II — Distância Entre os Zeros A e B (Largura da Cidade)",
-        cenario: "A colina nevada da cidade tem o mesmo perfil dado por f(x) = -x² + 8x - 12 (com x e f(x) em quilómetros). No gráfico está a tracejado a parábola alvo; altera a, h e k desde a curva azul inicial até a sobrepores à curva alvo, observa os zeros positivos A e B onde a colina toca o solo e responde.",
-        def: { a: 2, h: -3, k: -4 },
-        alvo: {
-          a: -1,
-          h: 4,
-          k: 4,
-          texto: "Parábola alvo: f(x) = -x² + 8x - 12"
-        },
-        objetivoSecreto: { a: -1, h: 4, k: 4 },
-        mostrarCasaNoVertice: true,
-        destacarZerosAB: true,
-        perguntas: [
-          {
-            tipo: "texto",
-            texto: "1. Calcula os zeros positivos A e B da equação -x² + 8x - 12 = 0. Determina a quantos quilómetros está A de B e conclui qual é a largura total da cidade de Natal"
-          }
-        ],
-        dica: "Altera a, h e k até sobrepores à parábola alvo e aplica a fórmula resolvente a -x² + 8x - 12 = 0 para obter as abcissas positivas de A e B no eixo Ox; a distância entre eles dá-se subtraindo a menor abcissa à maior (em quilómetros).",
-        solucaoReferencia: "Resolvendo -x² + 8x - 12 = 0: Δ = 64 - 48 = 16, obtendo os zeros positivos x = 2 e x = 6. A distância entre A e B é |6 - 2| = 4 km, logo a largura da cidade é 4 km."
+    // Função auxiliar para mostrar feedback sem usar alert()
+    function mostrarFeedback(mensagem, tipo = 'info') {
+      feedbackBox.classList.remove('hidden', 'bg-emerald-500/20', 'border-emerald-400/50', 'text-emerald-200', 'bg-rose-500/20', 'border-rose-400/50', 'text-rose-200', 'bg-sky-500/20', 'border-sky-400/50', 'text-sky-200');
+      if (tipo === 'sucesso') {
+        feedbackBox.classList.add('bg-emerald-500/20', 'border-emerald-400/50', 'text-emerald-200');
+      } else if (tipo === 'erro') {
+        feedbackBox.classList.add('bg-rose-500/20', 'border-rose-400/50', 'text-rose-200');
+      } else {
+        feedbackBox.classList.add('bg-sky-500/20', 'border-sky-400/50', 'text-sky-200');
       }
-    ];
+      feedbackBox.innerHTML = mensagem;
+    }
 
-    let indiceAtual = -1;
-    let params = { ...etapas[0].def };
+    // Formata números para exibição limpa
+    function fmt(n) {
+      return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+    }
 
-    const estadoRespostas = etapas.map((et) =>
-      et.perguntas.map((p) => (p.tipo === "opcao" ? null : ""))
-    );
+    // Calcula e atualiza o painel de informações abaixo do gráfico
+    function atualizarInfoGrafico() {
+      const sinalH = h >= 0 ? `− ${fmt(h)}` : `+ ${fmt(Math.abs(h))}`;
+      const sinalK = k >= 0 ? `+ ${fmt(k)}` : `− ${fmt(Math.abs(k))}`;
+      document.getElementById('expressao-atual').textContent = `f(x) = ${fmt(a)}(x ${sinalH})² ${sinalK}`;
+      document.getElementById('val-a').textContent = fmt(a);
+      document.getElementById('val-h').textContent = fmt(h);
+      document.getElementById('val-k').textContent = fmt(k);
+      document.getElementById('info-vertice').textContent = `V(${fmt(h)}, ${fmt(k)})`;
 
-    function guardarTextosAtuais() {
-      if (indiceAtual < 0) return;
-      etapas[indiceAtual].perguntas.forEach((p, i) => {
-        if (p.tipo === "texto") {
-          const el = document.getElementById(`txt-p-${i}`);
-          if (el) estadoRespostas[indiceAtual][i] = el.value;
+      if (a === 0) {
+        document.getElementById('info-contradominio').textContent = `{${fmt(k)}}`;
+        document.getElementById('info-zeros').textContent = k === 0 ? 'Todos os reais' : 'Nenhum';
+      } else {
+        document.getElementById('info-contradominio').textContent = a < 0 ? `]−∞, ${fmt(k)}]` : `[${fmt(k)}, +∞[`;
+        const deltaTermo = -k / a;
+        if (deltaTermo < 0) {
+          document.getElementById('info-zeros').textContent = 'Sem zeros reais';
+        } else if (deltaTermo === 0) {
+          document.getElementById('info-zeros').textContent = `x = ${fmt(h)} (duplo)`;
+        } else {
+          const z1 = h - Math.sqrt(deltaTermo);
+          const z2 = h + Math.sqrt(deltaTermo);
+          document.getElementById('info-zeros').textContent = `x = ${fmt(z1)} e x = ${fmt(z2)}`;
         }
-      });
-    }
-
-    function etapaEstaConcluida(idx) {
-      const et = etapas[idx];
-      const resp = estadoRespostas[idx];
-
-      const todasPerguntasOk = et.perguntas.every((p, j) => {
-        if (p.tipo === "opcao") {
-          return resp[j] === p.correta;
-        }
-        return typeof resp[j] === "string" && resp[j].trim().length > 0;
-      });
-
-      if (!todasPerguntasOk) return false;
-
-      if (et.objetivoSecreto) {
-        const acertouParametrosAlgumaVez = Boolean(et._acertouParametros);
-        const parametrosAtuaisCertos =
-          params.a === et.objetivoSecreto.a &&
-          params.h === et.objetivoSecreto.h &&
-          params.k === et.objetivoSecreto.k;
-        return acertouParametrosAlgumaVez || parametrosAtuaisCertos;
       }
-
-      return true;
+      desenharGrafico();
     }
 
-    function contarEtapasConcluidas() {
-      let total = 0;
-      for (let i = 0; i < etapas.length; i++) {
-        if (etapaEstaConcluida(i)) total += 1;
-      }
-      return total;
-    }
-
-    function todoTrabalhoConcluido() {
-      return contarEtapasConcluidas() === etapas.length;
-    }
-
-    function atualizarEstadoConclusaoUI() {
-      if (indiceAtual < 0) return;
-      const concluida = etapaEstaConcluida(indiceAtual);
-      const totalConcluidas = contarEtapasConcluidas();
-
-      const lblGlobal = document.getElementById("lbl-progresso-global");
-      const badge = document.getElementById("badge-etapa-estado");
-      if (lblGlobal) {
-        lblGlobal.textContent = `Progresso total: ${totalConcluidas}/${etapas.length} etapas concluídas`;
-      }
-      if (badge) {
-        badge.className = "estado-conclusao-badge " + (concluida ? "badge-concluido" : "badge-pendente");
-        badge.textContent = concluida ? "Etapa concluída ✓" : "Etapa por concluir";
-      }
-
-      const btnProx = document.getElementById("btn-proxima");
-      if (btnProx && indiceAtual === etapas.length - 1) {
-        btnProx.textContent = todoTrabalhoConcluido() || resumoDesbloqueadoPeloProfessor
-          ? "Ver Resumo Final →"
-          : "Conclui Todas as Etapas para o Resumo 🔒";
-      }
-    }
-
-    function construirBarraNavegacao() {
-      const barra = document.getElementById("barra-etapas");
-      barra.innerHTML = "";
-
-      const btnIntro = document.createElement("button");
-      btnIntro.type = "button";
-      btnIntro.className = "btn-etapa" + (indiceAtual === -1 ? " ativa" : "");
-      btnIntro.textContent = "Introdução";
-      btnIntro.onclick = () => irParaIndice(-1);
-      barra.appendChild(btnIntro);
-
-      etapas.forEach((et, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "btn-etapa" + (indiceAtual === idx ? " ativa" : "");
-        btn.textContent = etapaEstaConcluida(idx) ? `${et.nomeCurto} ✓` : et.nomeCurto;
-        btn.onclick = () => irParaIndice(idx);
-        barra.appendChild(btn);
-      });
-    }
-
-    function formatarEquacao(a, h, k) {
-      const hStr = h >= 0 ? `x - ${h}` : `x + ${Math.abs(h)}`;
-      const kStr = k >= 0 ? ` + ${k}` : ` - ${Math.abs(k)}`;
-      return `Curva azul: f(x) = ${a}(${hStr})²${kStr}`;
-    }
-
-    function desenharCasaPaiNatalNoVertice(ctx, vx, vy) {
-      ctx.save();
-      ctx.translate(vx, vy);
-
-      // Sombra suave da casa na neve
-      ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 22, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Fachada da casa
-      ctx.fillStyle = "#991b1b";
-      ctx.strokeStyle = "#450a0a";
-      ctx.lineWidth = 1.5;
-      ctx.fillRect(-15, -21, 30, 21);
-      ctx.strokeRect(-15, -21, 30, 21);
-
-      // Porta dourada
-      ctx.fillStyle = "#b45309";
-      ctx.fillRect(-4, -11, 8, 11);
-
-      // Janelinha iluminada
-      ctx.fillStyle = "#fde047";
-      ctx.fillRect(6, -15, 5, 5);
-
-      // Telhado nevado
-      ctx.fillStyle = "#dc2626";
-      ctx.beginPath();
-      ctx.moveTo(-20, -21);
-      ctx.lineTo(0, -34);
-      ctx.lineTo(20, -21);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.moveTo(-18, -22);
-      ctx.lineTo(0, -34);
-      ctx.lineTo(18, -22);
-      ctx.lineTo(11, -22);
-      ctx.lineTo(0, -29);
-      ctx.lineTo(-11, -22);
-      ctx.closePath();
-      ctx.fill();
-
-      // Pai Natal no topo do telhado
-      ctx.translate(0, -34);
-
-      // Pernas / botas
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(-4, -3, 3, 3);
-      ctx.fillRect(1, -3, 3, 3);
-
-      // Casaco vermelho do Pai Natal
-      ctx.fillStyle = "#ef4444";
-      ctx.beginPath();
-      ctx.roundRect(-5, -11, 10, 8, 2);
-      ctx.fill();
-
-      // Cinto branco/dourado
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(-5, -6, 10, 2);
-
-      // Cabeça e barba branca
-      ctx.fillStyle = "#fde68a";
-      ctx.beginPath();
-      ctx.arc(0, -14, 4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(0, -12.5, 3.8, 0, Math.PI);
-      ctx.fill();
-
-      // Gorro de Natal
-      ctx.fillStyle = "#dc2626";
-      ctx.beginPath();
-      ctx.moveTo(-4.5, -16);
-      ctx.lineTo(0, -23);
-      ctx.lineTo(5.5, -16);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(6, -16, 2, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
+    // Redimensiona e desenha o plano cartesiano e a parábola
     function desenharGrafico() {
-      const canvas = document.getElementById("grafico-canvas");
-      if (!canvas || indiceAtual < 0) return;
-
+      const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      const width = rect.width || 620;
-      const height = rect.height || 430;
-      canvas.width = Math.max(1, Math.round(width * dpr));
-      canvas.height = Math.max(1, Math.round(height * dpr));
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const ctx = canvas.getContext("2d");
-      ctx.save();
-      ctx.scale(dpr, dpr);
+      const w = rect.width;
+      const hCanvas = rect.height;
+      const xMin = -6, xMax = 10;
+      const yMin = -4, yMax = 8;
 
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, width, height);
+      const toX = (x) => ((x - xMin) / (xMax - xMin)) * w;
+      const toY = (y) => hCanvas - ((y - yMin) / (yMax - yMin)) * hCanvas;
 
-      const xMin = -8, xMax = 10;
-      const yMin = -6, yMax = 12;
-      const toPxX = (x) => ((x - xMin) / (xMax - xMin)) * width;
-      const toPxY = (y) => height - ((y - yMin) / (yMax - yMin)) * height;
+      ctx.clearRect(0, 0, w, hCanvas);
 
-      ctx.strokeStyle = "#e5e7eb";
+      // Grelha suave
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
       ctx.lineWidth = 1;
-      for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x += 1) {
-        const px = toPxX(x);
+      for (let gx = Math.ceil(xMin); gx <= xMax; gx++) {
         ctx.beginPath();
-        ctx.moveTo(px, 0);
-        ctx.lineTo(px, height);
+        ctx.moveTo(toX(gx), 0);
+        ctx.lineTo(toX(gx), hCanvas);
         ctx.stroke();
       }
-      for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y += 1) {
-        const py = toPxY(y);
+      for (let gy = Math.ceil(yMin); gy <= yMax; gy++) {
         ctx.beginPath();
-        ctx.moveTo(0, py);
-        ctx.lineTo(width, py);
+        ctx.moveTo(0, toY(gy));
+        ctx.lineTo(w, toY(gy));
         ctx.stroke();
       }
 
-      ctx.strokeStyle = "#374151";
-      ctx.lineWidth = 1.8;
-      const ox = toPxX(0);
-      const oy = toPxY(0);
+      // Eixos
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(0, oy);
-      ctx.lineTo(width, oy);
-      ctx.moveTo(ox, 0);
-      ctx.lineTo(ox, height);
+      ctx.moveTo(0, toY(0));
+      ctx.lineTo(w, toY(0));
+      ctx.moveTo(toX(0), 0);
+      ctx.lineTo(toX(0), hCanvas);
       ctx.stroke();
 
-      ctx.fillStyle = "#374151";
-      ctx.font = "11px Inter, Arial";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      for (let x = -6; x <= 8; x += 2) {
-        if (x !== 0) ctx.fillText(x, toPxX(x), Math.min(height - 16, Math.max(4, oy + 4)));
-      }
-      ctx.textAlign = "right";
-      ctx.textBaseline = "middle";
-      for (let y = -4; y <= 10; y += 2) {
-        if (y !== 0) ctx.fillText(y, Math.min(width - 6, Math.max(20, ox - 6)), toPxY(y));
-      }
-
-      const etAtual = etapas[indiceAtual];
-
-      if (etAtual.alvo) {
+      // Parábola alvo a tracejado nas etapas 3, 4 e 5
+      if (etapaAtual === 3 || etapaAtual === 4 || etapaAtual === 5) {
+        const ta = -0.5;
+        const th = etapaAtual === 3 ? 3 : 5;
+        const tk = etapaAtual === 3 ? 2 : 4.5;
         ctx.save();
-        ctx.strokeStyle = "#dc2626";
-        ctx.lineWidth = 2.6;
-        ctx.setLineDash([8, 6]);
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        let startedAlvo = false;
-        for (let px = 0; px <= width; px += 2) {
-          const x = xMin + (px / width) * (xMax - xMin);
-          const y = etAtual.alvo.a * Math.pow(x - etAtual.alvo.h, 2) + etAtual.alvo.k;
-          const py = toPxY(y);
-          if (!startedAlvo) {
-            ctx.moveTo(px, py);
-            startedAlvo = true;
-          } else {
-            ctx.lineTo(px, py);
-          }
+        for (let px = 0; px <= w; px += 2) {
+          const x = xMin + (px / w) * (xMax - xMin);
+          const y = ta * (x - th) * (x - th) + tk;
+          if (px === 0) ctx.moveTo(px, toY(y));
+          else ctx.lineTo(px, toY(y));
         }
         ctx.stroke();
         ctx.restore();
       }
 
-      const { a, h, k } = params;
-      ctx.strokeStyle = "#2563eb";
-      ctx.lineWidth = 2.8;
+      // Curva principal f(x)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      let started = false;
-      for (let px = 0; px <= width; px += 2) {
-        const x = xMin + (px / width) * (xMax - xMin);
-        const y = a * Math.pow(x - h, 2) + k;
-        const py = toPxY(y);
-        if (!started) {
-          ctx.moveTo(px, py);
-          started = true;
-        } else {
-          ctx.lineTo(px, py);
-        }
+      for (let px = 0; px <= w; px += 2) {
+        const x = xMin + (px / w) * (xMax - xMin);
+        const y = a * (x - h) * (x - h) + k;
+        if (px === 0) ctx.moveTo(px, toY(y));
+        else ctx.lineTo(px, toY(y));
       }
       ctx.stroke();
 
-      const disc = -k / a;
-      if (disc >= 0) {
-        const raiz = Math.sqrt(disc);
-        const zeros = raiz === 0 ? [h] : [h - raiz, h + raiz];
-        zeros.forEach((z, idxZ) => {
-          const zx = toPxX(z);
-          ctx.fillStyle = "#16a34a";
-          ctx.beginPath();
-          ctx.arc(zx, oy, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (etAtual.destacarZerosAB && zeros.length === 2) {
-            ctx.fillStyle = "#111827";
-            ctx.font = "bold 13px Inter, Arial";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "bottom";
-            ctx.fillText(idxZ === 0 ? "A" : "B", zx, oy - 8);
-          }
-        });
-      }
-
-      const vx = toPxX(h);
-      const vy = toPxY(k);
-      ctx.fillStyle = "#1d4ed8";
+      // Vértice V(h, k)
+      const vx = toX(h);
+      const vy = toY(k);
+      ctx.fillStyle = '#fbbf24';
       ctx.beginPath();
-      ctx.arc(vx, vy, 5.5, 0, Math.PI * 2);
+      ctx.arc(vx, vy, 6, 0, Math.PI * 2);
       ctx.fill();
-
-      if (etAtual.mostrarCasaNoVertice) {
-        desenharCasaPaiNatalNoVertice(ctx, vx, vy);
-      }
-
-      ctx.fillStyle = "#111827";
-      ctx.font = "bold 12px Inter, Arial";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "bottom";
-      ctx.fillText(`V(${h}, ${k})`, vx + 16, vy - 6);
-
-      ctx.restore();
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText(`V(${fmt(h)}, ${fmt(k)})`, vx + 9, vy - 8);
     }
 
-    function atualizarPainelAHK() {
-      const { a, h, k } = params;
-      document.getElementById("slider-a").value = a;
-      document.getElementById("num-a").value = a;
-      document.getElementById("slider-h").value = h;
-      document.getElementById("num-h").value = h;
-      document.getElementById("slider-k").value = k;
-      document.getElementById("num-k").value = k;
-
-      document.getElementById("equacao-atual").textContent = formatarEquacao(a, h, k);
-
-      const etAtual = etapas[indiceAtual];
-      const alvo = etAtual.alvo;
-      const boxAlvo = document.getElementById("equacao-alvo-box");
-      if (alvo) {
-        boxAlvo.classList.remove("oculto");
-        const coincidiu = a === alvo.a && h === alvo.h && k === alvo.k;
-        boxAlvo.textContent = coincidiu
-          ? `${alvo.texto} ✓ (Sobreposta!)`
-          : `${alvo.texto} (tracejado vermelho)`;
-      } else {
-        boxAlvo.classList.add("oculto");
-      }
-
-      const secreto = etAtual.objetivoSecreto;
-      const boxCerto = document.getElementById("estado-ahk-box");
-      if (secreto && a === secreto.a && h === secreto.h && k === secreto.k) {
-        etAtual._acertouParametros = true;
-        boxCerto.classList.remove("oculto");
-        boxCerto.innerHTML = `Está certo! ✅ (<i>a</i> = ${a}, <i>h</i> = ${h}, <i>k</i> = ${k})`;
-      } else {
-        boxCerto.classList.add("oculto");
-      }
-
-      construirBarraNavegacao();
-      atualizarEstadoConclusaoUI();
-      requestAnimationFrame(desenharGrafico);
-    }
-
-    function sincronizarValor(chave, novoValor) {
-      let val = parseFloat(novoValor);
-      if (Number.isNaN(val)) return;
-      if (chave === "a" && val === 0) val = 0.25;
-      params[chave] = val;
-      atualizarPainelAHK();
-    }
-
-    function construirPerguntas() {
-      const box = document.getElementById("bloco-perguntas");
-      box.innerHTML = "";
-      const et = etapas[indiceAtual];
-      const respostasEtapa = estadoRespostas[indiceAtual];
-
-      et.perguntas.forEach((p, idxP) => {
-        const div = document.createElement("div");
-        div.className = "bloco-pergunta";
-
-        const lbl = document.createElement("span");
-        lbl.className = "pergunta-texto";
-        lbl.innerHTML = aplicarItalicoCoeficientes(p.texto);
-        div.appendChild(lbl);
-
-        if (p.tipo === "opcao") {
-          const linha = document.createElement("div");
-          linha.className = "linha-select";
-
-          const sel = document.createElement("select");
-          sel.className = "caixa-escolha";
-
-          const optPlaceholder = document.createElement("option");
-          optPlaceholder.value = "";
-          optPlaceholder.textContent = "...";
-          sel.appendChild(optPlaceholder);
-
-          p.opcoes.forEach((txtOpcao, idxOp) => {
-            const opt = document.createElement("option");
-            opt.value = String(idxOp);
-            opt.textContent = txtOpcao;
-            if (respostasEtapa[idxP] === idxOp) {
-              opt.selected = true;
-            }
-            sel.appendChild(opt);
-          });
-
-          const indicacao = document.createElement("span");
-          const escolhida = respostasEtapa[idxP];
-          if (escolhida !== null && escolhida !== undefined) {
-            if (escolhida === p.correta) {
-              indicacao.className = "visto-verde";
-              indicacao.textContent = "✓";
-              indicacao.title = "Certo";
-            } else {
-              indicacao.className = "aviso-tentar";
-              indicacao.textContent = "Tenta novamente";
-            }
-          }
-
-          sel.onchange = () => {
-            if (sel.value === "") {
-              estadoRespostas[indiceAtual][idxP] = null;
-            } else {
-              estadoRespostas[indiceAtual][idxP] = Number(sel.value);
-            }
-            construirPerguntas();
-            construirBarraNavegacao();
-            atualizarEstadoConclusaoUI();
-          };
-
-          linha.appendChild(sel);
-          if (indicacao.textContent) linha.appendChild(indicacao);
-          div.appendChild(linha);
-        } else {
-          const ta = document.createElement("textarea");
-          ta.id = `txt-p-${idxP}`;
-          ta.placeholder = "Escreve aqui a tua resposta...";
-          ta.value = respostasEtapa[idxP] || "";
-          ta.oninput = () => {
-            estadoRespostas[indiceAtual][idxP] = ta.value;
-            construirBarraNavegacao();
-            atualizarEstadoConclusaoUI();
-          };
-          div.appendChild(ta);
-        }
-
-        box.appendChild(div);
+    // Renderiza o conteúdo de cada etapa
+    function renderizarEtapa(num) {
+      etapaAtual = num;
+      feedbackBox.classList.add('hidden');
+      document.querySelectorAll('.tab-etapa').forEach((btn) => {
+        const ativo = Number(btn.dataset.etapa) === num;
+        btn.className = ativo
+          ? 'tab-etapa px-4 py-2 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950 shadow transition'
+          : 'tab-etapa px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition';
       });
-    }
 
-    function mostrarResumo() {
-      guardarTextosAtuais();
-      const fb = document.getElementById("lbl-feedback");
-
-      if (!todoTrabalhoConcluido() && !resumoDesbloqueadoPeloProfessor) {
-        const concluido = contarEtapasConcluidas();
-        fb.innerHTML = aplicarItalicoCoeficientes(
-          `Ainda falta concluir o trabalho (${concluido}/${etapas.length} etapas concluídas). Responde a todas as perguntas e acerta os valores de a, h e k nas etapas de desafio para desbloquear o resumo final.`
-        );
-        fb.classList.remove("oculto");
-        fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        return;
-      }
-
-      fb.classList.add("oculto");
-      const painel = document.getElementById("painel-resumo");
-      painel.classList.remove("oculto");
-      lancarSerpentinas();
-      painel.scrollIntoView({ behavior: "smooth" });
-    }
-
-    function irParaIndice(novoIndice) {
-      try {
-        guardarTextosAtuais();
-      } catch (e) {}
-
-      indiceAtual = novoIndice;
-      if (indiceAtual >= 0) {
-        params = { ...etapas[indiceAtual].def };
-      }
-
-      const secIntro = document.getElementById("ecra-introducao");
-      const secJogo = document.getElementById("ecra-jogo");
-      const fb = document.getElementById("lbl-feedback");
-      if (fb) fb.classList.add("oculto");
-
-      construirBarraNavegacao();
-
-      if (indiceAtual === -1) {
-        secIntro.classList.remove("oculto");
-        secJogo.classList.add("oculto");
-        return;
-      }
-
-      secIntro.classList.add("oculto");
-      secJogo.classList.remove("oculto");
-
-      const et = etapas[indiceAtual];
-      document.getElementById("lbl-progresso").textContent = `Etapa ${indiceAtual + 1} de ${etapas.length}`;
-      document.getElementById("lbl-titulo").textContent = et.titulo;
-      document.getElementById("lbl-cenario").innerHTML = aplicarItalicoCoeficientes(et.cenario);
-
-      construirPerguntas();
-      atualizarPainelAHK();
-    }
-
-    function atualizarBotaoProfessor() {
-      const btn = document.getElementById("btn-modo-professor");
-      if (!btn) return;
-      if (professorAutenticado) {
-        btn.textContent = "Modo Professor (Ativo)";
-        btn.classList.add("ativo");
-      } else {
-        btn.textContent = "Modo Professor";
-        btn.classList.remove("ativo");
-      }
-    }
-
-    function renderizarPainelProfessor() {
-      const ecraLogin = document.getElementById("prof-ecra-login");
-      const ecraPainel = document.getElementById("prof-ecra-painel");
-
-      if (!professorAutenticado) {
-        ecraLogin.classList.remove("oculto");
-        ecraPainel.classList.add("oculto");
-        return;
-      }
-
-      guardarTextosAtuais();
-      ecraLogin.classList.add("oculto");
-      ecraPainel.classList.remove("oculto");
-
-      const concluido = contarEtapasConcluidas();
-      const ecraAtualTexto = indiceAtual === -1 ? "Introdução" : etapas[indiceAtual].nomeCurto;
-
-      const blocosEtapasHtml = etapas.map((et, idx) => {
-        const ok = etapaEstaConcluida(idx);
-        const linhasPerguntas = et.perguntas.map((p, j) => {
-          const resp = estadoRespostas[idx][j];
-          if (p.tipo === "opcao") {
-            const escolhaTxt = resp !== null && resp !== undefined ? p.opcoes[resp] : "(sem escolha)";
-            const certaTxt = p.opcoes[p.correta];
-            const acertou = resp === p.correta;
-            return `<div style="margin-top: 6px;">
-              <div><strong>${aplicarItalicoCoeficientes(escaparHtml(p.texto))}</strong></div>
-              <div>Resposta do aluno: ${escaparHtml(escolhaTxt)} — <strong>${acertou ? "Certo ✓" : "Por concluir / Incorreto"}</strong></div>
-              <div>Solução: ${escaparHtml(certaTxt)}</div>
-            </div>`;
-          } else {
-            const textoAluno = (resp || "").trim() || "(sem resposta escrita)";
-            return `<div style="margin-top: 6px;">
-              <div><strong>${aplicarItalicoCoeficientes(escaparHtml(p.texto))}</strong></div>
-              <div>Resposta do aluno: ${escaparHtml(textoAluno)}</div>
-            </div>`;
-          }
-        }).join("");
-
-        let extraDesafio = "";
-        if (et.objetivoSecreto) {
-          const obj = et.objetivoSecreto;
-          const okAhk = Boolean(et._acertouParametros) || (params.a === obj.a && params.h === obj.h && params.k === obj.k);
-          extraDesafio = `<div style="margin-top: 6px;">Parâmetros alvo: <i>a</i> = ${obj.a}, <i>h</i> = ${obj.h}, <i>k</i> = ${obj.k} — <strong>${okAhk ? "Acertados ✓" : "Por acertar"}</strong></div>`;
-        }
-
-        return `<div class="prof-etapa-bloco">
-          <div><strong>${escaparHtml(et.nomeCurto)} — ${escaparHtml(et.titulo)}</strong> [${ok ? "Concluída ✓" : "Por concluir"}]</div>
-          ${extraDesafio}
-          ${linhasPerguntas}
-          <div style="margin-top: 6px; color: #fde68a;"><strong>Nota de referência:</strong> ${aplicarItalicoCoeficientes(escaparHtml(et.solucaoReferencia))}</div>
-        </div>`;
-      }).join("");
-
-      ecraPainel.innerHTML = `
-        <div class="prof-secao">
-          <div><strong>Progresso do aluno:</strong> ${concluido} / ${etapas.length} etapas concluídas</div>
-          <div><strong>Ecrã atual:</strong> ${escaparHtml(ecraAtualTexto)}</div>
-          <div><strong>Parâmetros atuais:</strong> <i>a</i> = ${params.a}, <i>h</i> = ${params.h}, <i>k</i> = ${params.k}</div>
-          <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px;">
-            <button id="btn-prof-desbloquear-resumo" type="button">Desbloquear e Mostrar Resumo</button>
-            <button id="btn-prof-sair" class="btn-fechar-modal" type="button">Sair do Modo Professor</button>
+      const painel = document.getElementById('painel-etapa');
+      if (num === 1) {
+        painel.innerHTML = `
+          <div>
+            <h2 class="text-lg font-extrabold text-sky-300 mb-2">Etapa 1 — Monotonia</h2>
+            <p class="text-sm text-slate-300 mb-4">Manipula os seletores <b>a</b>, <b>h</b> e <b>k</b> para observar onde a parábola sobe e onde desce.</p>
+            <div class="space-y-4">
+              <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700">
+                <p class="text-sm font-semibold text-white mb-2">1. Quando <i>a &lt; 0</i> e <i>h = −3</i>, qual é o intervalo de crescimento?</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button onclick="validarOpcao(true, 'Correto! Com a < 0 a função cresce até ao vértice x = −3.')" class="px-3 py-2 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-white">]−∞, −3]</button>
+                  <button onclick="validarOpcao(false, 'Tenta novamente! Verifica no gráfico o comportamento antes de x = −3.')" class="px-3 py-2 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-white">[−3, +∞[</button>
+                </div>
+              </div>
+              <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700">
+                <p class="text-sm font-semibold text-white mb-2">2. Explica por que razão o parâmetro <i>k</i> não altera os intervalos de monotonia:</p>
+                <textarea id="txt-e1-k" rows="3" placeholder="Escreve a tua resposta..." class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">${respostasAbertas.e1_k}</textarea>
+                <button onclick="guardarTexto('e1_k', 'txt-e1-k', 'Resposta registada! (Variar k apenas translada o gráfico na vertical.)')" class="mt-2 px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs">Guardar resposta</button>
+              </div>
+            </div>
           </div>
-        </div>
-        ${blocosEtapasHtml}
-      `;
-
-      document.getElementById("btn-prof-desbloquear-resumo").onclick = () => {
-        resumoDesbloqueadoPeloProfessor = true;
-        fecharModalProfessor();
-        if (indiceAtual < 0) {
-          irParaIndice(etapas.length - 1);
-        }
-        mostrarResumo();
-      };
-
-      document.getElementById("btn-prof-sair").onclick = () => {
-        professorAutenticado = false;
-        atualizarBotaoProfessor();
-        renderizarPainelProfessor();
-      };
-    }
-
-    function abrirModalProfessor() {
-      const modal = document.getElementById("modal-professor");
-      modal.classList.remove("oculto");
-      renderizarPainelProfessor();
-      if (!professorAutenticado) {
-        const inp = document.getElementById("input-passe-professor");
-        inp.value = "";
-        document.getElementById("erro-passe-professor").classList.add("oculto");
-        inp.focus();
+          <div class="flex justify-end"><button onclick="renderizarEtapa(2)" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">Próxima Etapa →</button></div>
+        `;
+      } else if (num === 2) {
+        painel.innerHTML = `
+          <div>
+            <h2 class="text-lg font-extrabold text-sky-300 mb-2">Etapa 2 — Extremos e Contradomínio</h2>
+            <p class="text-sm text-slate-300 mb-4">Observa o vértice <b>V(h, k)</b> para distinguir máximo absoluto e mínimo absoluto.</p>
+            <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700 space-y-2">
+              <p class="text-sm font-semibold text-white">Se <i>a = −1</i>, <i>h = 2</i> e <i>k = 4</i>, qual é o extremo absoluto e o contradomínio?</p>
+              <button onclick="validarOpcao(true, 'Excelente! Como a < 0, há máximo absoluto 4 e contradomínio ]−∞, 4].')" class="w-full text-left px-3 py-2 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-white">Máximo absoluto igual a 4; D′f = ]−∞, 4]</button>
+              <button onclick="validarOpcao(false, 'Atenção: k é o valor do extremo (eixo y) e h é onde ele ocorre (eixo x).')" class="w-full text-left px-3 py-2 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-white">Máximo absoluto igual a 2; D′f = ]−∞, 2]</button>
+              <button onclick="validarOpcao(false, 'Com a < 0 a concavidade está virada para baixo, por isso existe máximo (não mínimo).')" class="w-full text-left px-3 py-2 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-white">Mínimo absoluto igual a 4; D′f = [4, +∞[</button>
+            </div>
+          </div>
+          <div class="flex justify-between">
+            <button onclick="renderizarEtapa(1)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm">← Anterior</button>
+            <button onclick="renderizarEtapa(3)" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">Próxima Etapa →</button>
+          </div>
+        `;
+      } else if (num === 3) {
+        painel.innerHTML = `
+          <div>
+            <h2 class="text-lg font-extrabold text-sky-300 mb-2">Etapa 3 — Fórmula Resolvente</h2>
+            <p class="text-sm text-slate-300 mb-3">A parábola alvo (a tracejado) representa <span class="font-mono text-amber-300">g(x) = −0,5x² + 3x − 2,5</span>.</p>
+            <div class="space-y-3">
+              <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700">
+                <p class="text-sm font-semibold text-white mb-2">1. Quais são os zeros reais de <i>g(x)</i>?</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="validarOpcao(true, 'Correto! Δ = 4 > 0, logo x = 1 e x = 5.')" class="px-3 py-2 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-white">x = 1 e x = 5</button>
+                  <button onclick="validarOpcao(false, 'Revê os sinais na fórmula resolvente: b = 3, a = −0,5, c = −2,5.')" class="px-3 py-2 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-white">x = −1 e x = −5</button>
+                </div>
+              </div>
+              <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700">
+                <p class="text-sm font-semibold text-white mb-2">2. Ajusta os seletores <b>a</b>, <b>h</b> e <b>k</b> para sobrepor a curva azul à tracejada e clica em verificar:</p>
+                <button onclick="verificarSobreposicao(-0.5, 3, 2)" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">Verificar Sobreposição</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between">
+            <button onclick="renderizarEtapa(2)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm">← Anterior</button>
+            <button onclick="renderizarEtapa(4)" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">Próxima Etapa →</button>
+          </div>
+        `;
+      } else if (num === 4) {
+        painel.innerHTML = `
+          <div>
+            <h2 class="text-lg font-extrabold text-amber-300 mb-2">Etapa 4 — Desafio Final I: Casa do Pai Natal</h2>
+            <p class="text-sm text-slate-300 mb-3">A colina nevada é dada por <span class="font-mono text-amber-300">f(x) = −0,5x² + 5x − 8</span> (a tracejado).</p>
+            <div class="space-y-3">
+              <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700">
+                <p class="text-sm font-semibold text-white mb-2">1–3. Ajusta <b>a</b>, <b>h</b> e <b>k</b> até encontrares o vértice onde está a Casa do Pai Natal:</p>
+                <button onclick="verificarSobreposicao(-0.5, 5, 4.5)" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">Verificar Casa do Pai Natal</button>
+              </div>
+              <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700">
+                <p class="text-sm font-semibold text-white mb-1.5">4. Escreve uma conjetura sobre a relação entre extremos e monotonia:</p>
+                <textarea id="txt-e4-conj" rows="2" placeholder="A minha conjetura..." class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">${respostasAbertas.e4_conjetura}</textarea>
+                <button onclick="guardarTexto('e4_conjetura', 'txt-e4-conj', 'Conjetura guardada!')" class="mt-1.5 px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs">Guardar</button>
+              </div>
+              <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700">
+                <p class="text-sm font-semibold text-white mb-1.5">5. A função é injetiva? E sobrejetiva? Explica por quê:</p>
+                <textarea id="txt-e4-inj" rows="2" placeholder="Justifica tendo em conta as imagens repetidas e o contradomínio..." class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">${respostasAbertas.e4_inj_sobrej}</textarea>
+                <button onclick="guardarTexto('e4_inj_sobrej', 'txt-e4-inj', 'Resposta guardada! Consulta os Quadros Síntese para reveres injetividade e sobrejetividade.')" class="mt-1.5 px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs">Guardar</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between">
+            <button onclick="renderizarEtapa(3)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm">← Anterior</button>
+            <button onclick="renderizarEtapa(5)" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">Próxima Etapa →</button>
+          </div>
+        `;
+      } else if (num === 5) {
+        painel.innerHTML = `
+          <div>
+            <h2 class="text-lg font-extrabold text-amber-300 mb-2">Etapa 5 — Desafio Final II: Largura da Cidade</h2>
+            <p class="text-sm text-slate-300 mb-4">Resolve <span class="font-mono text-amber-300">−0,5x² + 5x − 8 = 0</span> para determinares os zeros <b>A</b> e <b>B</b> e a largura total da cidade.</p>
+            <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700 space-y-2">
+              <p class="text-sm font-semibold text-white">Qual é a largura total da cidade (distância entre os dois zeros)?</p>
+              <button onclick="validarOpcao(true, 'Parabéns! Os zeros são x = 2 e x = 8, logo a largura é |8 − 2| = 6 km.')" class="w-full text-left px-3 py-2 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-white">6 km (zeros em x = 2 e x = 8)</button>
+              <button onclick="validarOpcao(false, 'Tenta novamente! Verifica o valor do discriminante Δ = 25 − 16 = 9.')" class="w-full text-left px-3 py-2 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-white">10 km (zeros em x = 0 e x = 10)</button>
+              <button onclick="validarOpcao(false, 'Não te esqueças de subtrair o zero menor ao maior.')" class="w-full text-left px-3 py-2 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-white">8 km (zeros em x = 2 e x = 8)</button>
+            </div>
+          </div>
+          <div class="flex justify-between">
+            <button onclick="renderizarEtapa(4)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm">← Anterior</button>
+            <button onclick="abrirResumo()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm">Ver Quadros Síntese 🎉</button>
+          </div>
+        `;
       }
+      desenharGrafico();
     }
 
-    function fecharModalProfessor() {
-      document.getElementById("modal-professor").classList.add("oculto");
+    function validarOpcao(correta, msg) {
+      mostrarFeedback(msg, correta ? 'sucesso' : 'erro');
     }
 
-    function submeterPasseProfessor() {
-      const inp = document.getElementById("input-passe-professor");
-      const erro = document.getElementById("erro-passe-professor");
-      const tentativa = (inp.value || "").trim().toLowerCase();
-      if (tentativa === PALAVRA_PASSE_PROFESSOR) {
-        professorAutenticado = true;
-        erro.classList.add("oculto");
-        atualizarBotaoProfessor();
-        renderizarPainelProfessor();
+    function guardarTexto(chave, idTextarea, msg) {
+      const val = document.getElementById(idTextarea).value.trim();
+      respostasAbertas[chave] = val;
+      if (!val) {
+        mostrarFeedback('Escreve uma breve resposta antes de guardar.', 'erro');
       } else {
-        erro.classList.remove("oculto");
-        inp.focus();
+        mostrarFeedback(msg, 'sucesso');
       }
     }
 
-    function construirLuzesTopo() {
-      const topo = document.querySelector(".topo-controlos");
-      if (!topo || document.getElementById("faixa-luzes-topo")) return;
-
-      const faixa = document.createElement("div");
-      faixa.id = "faixa-luzes-topo";
-      faixa.className = "faixa-luzes";
-      faixa.style.flexBasis = "100%";
-      faixa.setAttribute("aria-hidden", "true");
-
-      for (let i = 0; i < 16; i++) {
-        const lamp = document.createElement("span");
-        lamp.className = "lampada-natal";
-        faixa.appendChild(lamp);
+    function verificarSobreposicao(ta, th, tk) {
+      if (a === ta && h === th && k === tk) {
+        mostrarFeedback(`Perfeito! Sobreposição exata: a = ${fmt(ta)}, h = ${fmt(th)} e k = ${fmt(tk)}.`, 'sucesso');
+      } else {
+        mostrarFeedback('Ainda não coincide totalmente. Continua a ajustar os seletores a, h e k.', 'erro');
       }
-
-      topo.insertBefore(faixa, topo.firstChild);
     }
 
-    function iniciarNeveGitHub() {
-      const canvasNeve = document.getElementById("canvas-neve");
-      if (!canvasNeve) return;
+    function abrirResumo() {
+      document.getElementById('area-jogo').classList.add('hidden');
+      document.getElementById('painel-resumo').classList.remove('hidden');
+    }
 
-      const ctxNeve = canvasNeve.getContext("2d");
-      const reduzMovimento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let largura = window.innerWidth;
-      let altura = window.innerHeight;
-      let flocos = [];
+    function fecharResumo() {
+      document.getElementById('painel-resumo').classList.add('hidden');
+      document.getElementById('area-jogo').classList.remove('hidden');
+      desenharGrafico();
+    }
 
-      function ajustarTamanhoNeve() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        largura = window.innerWidth;
-        altura = window.innerHeight;
-        canvasNeve.width = Math.max(1, Math.floor(largura * dpr));
-        canvasNeve.height = Math.max(1, Math.floor(altura * dpr));
-        ctxNeve.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
+    // Eventos dos seletores
+    sliderA.addEventListener('input', (e) => { a = parseFloat(e.target.value); atualizarInfoGrafico(); });
+    sliderH.addEventListener('input', (e) => { h = parseFloat(e.target.value); atualizarInfoGrafico(); });
+    sliderK.addEventListener('input', (e) => { k = parseFloat(e.target.value); atualizarInfoGrafico(); });
 
-      function criarFlocos() {
-        const quantidade = Math.min(60, Math.max(22, Math.floor(largura / 24)));
-        flocos = Array.from({ length: quantidade }, () => ({
-          x: Math.random() * largura,
-          y: Math.random() * altura,
-          raio: 1.2 + Math.random() * 2,
-          velY: 0.45 + Math.random() * 0.85,
-          balanco: Math.random() * Math.PI * 2,
-          velBalanco: 0.01 + Math.random() * 0.015,
-          opacidade: 0.25 + Math.random() * 0.45
-        }));
-      }
-
-      function desenharQuadroNeve() {
-        ctxNeve.clearRect(0, 0, largura, altura);
-        for (const f of flocos) {
-          if (!reduzMovimento) {
-            f.y += f.velY;
-            f.balanco += f.velBalanco;
-            f.x += Math.sin(f.balanco) * 0.35;
-
-            if (f.y > altura + 8) {
-              f.y = -8;
-              f.x = Math.random() * largura;
-            }
-            if (f.x > largura + 8) f.x = -8;
-            if (f.x < -8) f.x = largura + 8;
-          }
-
-          ctxNeve.fillStyle = `rgba(255, 255, 255, ${f.opacidade})`;
-          ctxNeve.beginPath();
-          ctxNeve.arc(f.x, f.y, f.raio, 0, Math.PI * 2);
-          ctxNeve.fill();
-        }
-
-        if (!reduzMovimento) {
-          requestAnimationFrame(desenharQuadroNeve);
-        }
-      }
-
-      ajustarTamanhoNeve();
-      criarFlocos();
-      desenharQuadroNeve();
-
-      window.addEventListener("resize", () => {
-        ajustarTamanhoNeve();
-        criarFlocos();
-        if (reduzMovimento) desenharQuadroNeve();
+    // Eventos das abas
+    document.querySelectorAll('.tab-etapa').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        fecharResumo();
+        renderizarEtapa(Number(btn.dataset.etapa));
       });
-    }
-
-    let serpentinasAtivas = [];
-    let animSerpentinasId = null;
-
-    function lancarSerpentinas() {
-      const canvasSerp = document.getElementById("canvas-serpentinas");
-      if (!canvasSerp) return;
-
-      const reduzMovimento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduzMovimento) return;
-
-      const ctxSerp = canvasSerp.getContext("2d");
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const largura = window.innerWidth;
-      const altura = window.innerHeight;
-      canvasSerp.width = Math.max(1, Math.floor(largura * dpr));
-      canvasSerp.height = Math.max(1, Math.floor(altura * dpr));
-      ctxSerp.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const cores = ["#fde047", "#fb7185", "#4ade80", "#38bdf8", "#f97316", "#e879f9"];
-      serpentinasAtivas = Array.from({ length: 85 }, () => ({
-        x: Math.random() * largura,
-        y: -20 - Math.random() * altura * 0.6,
-        comp: 18 + Math.random() * 24,
-        larg: 4 + Math.random() * 4,
-        velY: 2.2 + Math.random() * 3.2,
-        velX: -1.2 + Math.random() * 2.4,
-        fase: Math.random() * Math.PI * 2,
-        velFase: 0.06 + Math.random() * 0.08,
-        cor: cores[Math.floor(Math.random() * cores.length)],
-        vida: 1
-      }));
-
-      if (animSerpentinasId) {
-        cancelAnimationFrame(animSerpentinasId);
-      }
-
-      function passoSerpentinas() {
-        ctxSerp.clearRect(0, 0, largura, altura);
-        let restam = 0;
-
-        for (const s of serpentinasAtivas) {
-          s.y += s.velY;
-          s.fase += s.velFase;
-          s.x += s.velX + Math.sin(s.fase) * 1.4;
-
-          if (s.y > altura * 0.72) {
-            s.vida -= 0.025;
-          }
-
-          if (s.vida > 0 && s.y < altura + 40) {
-            restam += 1;
-            ctxSerp.save();
-            ctxSerp.globalAlpha = Math.max(0, s.vida);
-            ctxSerp.strokeStyle = s.cor;
-            ctxSerp.lineWidth = s.larg;
-            ctxSerp.lineCap = "round";
-            ctxSerp.beginPath();
-            const ondas = 4;
-            for (let i = 0; i <= ondas; i++) {
-              const t = i / ondas;
-              const sx = s.x + Math.sin(s.fase + t * 3.5) * 6;
-              const sy = s.y + t * s.comp;
-              if (i === 0) ctxSerp.moveTo(sx, sy);
-              else ctxSerp.lineTo(sx, sy);
-            }
-            ctxSerp.stroke();
-            ctxSerp.restore();
-          }
-        }
-
-        if (restam > 0) {
-          animSerpentinasId = requestAnimationFrame(passoSerpentinas);
-        } else {
-          ctxSerp.clearRect(0, 0, largura, altura);
-          animSerpentinasId = null;
-        }
-      }
-
-      passoSerpentinas();
-    }
-
-    ["a", "h", "k"].forEach((chave) => {
-      document.getElementById(`slider-${chave}`).oninput = (e) => {
-        sincronizarValor(chave, e.target.value);
-      };
-      document.getElementById(`num-${chave}`).onchange = (e) => {
-        sincronizarValor(chave, e.target.value);
-      };
     });
 
-    window.addEventListener("resize", () => {
-      if (indiceAtual >= 0) requestAnimationFrame(desenharGrafico);
-    });
+    // Botões do Resumo
+    document.getElementById('btn-resumo').addEventListener('click', abrirResumo);
+    document.getElementById('btn-fechar-resumo').addEventListener('click', fecharResumo);
 
-    document.getElementById("btn-iniciar").onclick = () => irParaIndice(0);
-    document.getElementById("btn-anterior").onclick = () => irParaIndice(indiceAtual - 1);
-
-    document.getElementById("btn-dica").onclick = () => {
-      const fb = document.getElementById("lbl-feedback");
-      fb.innerHTML = aplicarItalicoCoeficientes(`Dica: ${etapas[indiceAtual].dica}`);
-      fb.classList.remove("oculto");
-    };
-
-    document.getElementById("btn-proxima").onclick = () => {
-      guardarTextosAtuais();
-      if (indiceAtual < etapas.length - 1) {
-        irParaIndice(indiceAtual + 1);
+    // Modal Modo Professor
+    const modalProf = document.getElementById('modal-prof');
+    document.getElementById('btn-modo-prof').addEventListener('click', () => modalProf.classList.remove('hidden'));
+    document.getElementById('btn-fechar-prof').addEventListener('click', () => modalProf.classList.add('hidden'));
+    document.getElementById('btn-entrar-prof').addEventListener('click', () => {
+      const pass = document.getElementById('input-pass-prof').value.trim();
+      if (pass === 'quadratic') {
+        document.getElementById('prof-login').classList.add('hidden');
+        document.getElementById('prof-conteudo').classList.remove('hidden');
       } else {
-        mostrarResumo();
+        mostrarFeedback('Palavra-passe incorreta para o Modo Professor.', 'erro');
       }
-    };
+    });
 
-    document.getElementById("btn-modo-professor").onclick = abrirModalProfessor;
-    document.getElementById("btn-fechar-professor").onclick = fecharModalProfessor;
-    document.getElementById("btn-entrar-professor").onclick = submeterPasseProfessor;
-    document.getElementById("input-passe-professor").onkeydown = (e) => {
-      if (e.key === "Enter") submeterPasseProfessor();
+    // Inicialização
+    window.addEventListener('resize', desenharGrafico);
+    window.onload = function () {
+      renderizarEtapa(1);
+      atualizarInfoGrafico();
     };
-    document.getElementById("modal-professor").onclick = (e) => {
-      if (e.target.id === "modal-professor") fecharModalProfessor();
-    };
-
-    construirLuzesTopo();
-    iniciarNeveGitHub();
-    irParaIndice(-1);
   </script>
 </body>
 </html>
